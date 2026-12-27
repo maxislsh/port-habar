@@ -40,7 +40,7 @@ class Site {
   sign(txt, u, y, w, bg, fg, o = {}) { const [x, z] = this.p(u, o.v ?? -.16); signAt(txt, x, this.y + y, z, this.h(o.a || 0), w, bg, fg, this.ven, o); }
 }
 function signAt(txt, x, y, z, h, w, bg, fg, ven, o = {}) {
-  const H = o.h || w * .17, t = canvasTex(1024, Math.round(1024 * H / w), (g, a, b) => { g.fillStyle = bg; g.fillRect(0, 0, a, b); g.fillStyle = fg; g.font = `800 ${b * .62}px Unbounded, "Arial Black", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, a / 2, b * .54, a * .93); }, false), m = new THREE.Mesh(bx3(w, H, .14), [0, 0, 0, 0, 1, 0].map(q => q ? new THREE.MeshBasicMaterial({ map: t }) : MATS.sideS || (MATS.sideS = new THREE.MeshLambertMaterial({ color: 0x22282a })))); m.position.set(x, y, z); m.rotation.y = h; scene.add(m); W.signs.push({ m: m.material[4], ven, x, y, z, h, w, bg: col(bg), up: o.up }); return m;
+  const H = o.h || w * .17, t = canvasTex(1024, Math.round(1024 * H / w), (g, a, b) => { g.fillStyle = bg; g.fillRect(0, 0, a, b); g.fillStyle = fg; g.font = `900 ${b * .72}px "Roboto Condensed", "Arial Black", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, a / 2, b * .54, a * .93); }, false), m = new THREE.Mesh(bx3(w, H, .14), [0, 0, 0, 0, 1, 0].map(q => q ? new THREE.MeshBasicMaterial({ map: t }) : MATS.sideS || (MATS.sideS = new THREE.MeshLambertMaterial({ color: 0x22282a })))); m.position.set(x, y, z); m.rotation.y = h; scene.add(m); W.signs.push({ m: m.material[4], ven, x, y, z, h, w, bg: col(bg), up: o.up }); return m;
 }
 
 /* ---------- сосуды с добычей: касса, полка, витрина, сейф… Меш меняется, когда всё вынесли ---------- */
@@ -209,9 +209,17 @@ function litter() {
   }
   for (const d of W.dumps) prop('bag', d.x + 1.35, d.z + r(-.2, .3), r(0, 6), CURB, r(.85, 1.1));
 }
+// одинаковые вещи рисуются пачкой, но по кварталам: что не в кадре, видеокарта не считает
+function flushInst(g, l, set) {
+  g.computeBoundingSphere(); const big_ = l.length * (g.index ? g.index.count : g.attributes.position.count) / 3 > 6000, cell = {}, B = g.boundingSphere, sm = B.radius < 1.6; for (const q of l) { const e = q.elements, k = big_ ? Math.floor(e[12] / 80) + '_' + Math.floor(e[14] / 80) : 0; (cell[k] = cell[k] || []).push(q); }
+  for (const k in cell) {
+    const L = cell[k], q = new THREE.BufferGeometry(), S_ = new THREE.Sphere(), bx = new THREE.Box3(), P = new THREE.Vector3(); for (const n in g.attributes) q.setAttribute(n, g.attributes[n]); q.setIndex(g.index); let sc = 1; for (const e of L) { bx.expandByPoint(P.copy(B.center).applyMatrix4(e)); sc = Math.max(sc, e.getMaxScaleOnAxis()); } bx.getBoundingSphere(S_); S_.radius += B.radius * sc; q.boundingSphere = S_;
+    const m = new THREE.InstancedMesh(q, set.mat, L.length); L.forEach((e, i) => m.setMatrixAt(i, e)); m.castShadow = set.cast && !(TOUCH && sm); m.receiveShadow = !!set.recv; if (set.dep) m.customDepthMaterial = set.dep; scene.add(m); if (big_ && sm) SWIFT.L.push({ m, x: S_.center.x, z: S_.center.z, R: S_.radius + (TOUCH ? 75 : 130), on: true });
+  }
+}
 function flushProps() {
-  for (const k in PROPS) { const g = PGEO[k](), l = PROPS[k], m = new THREE.InstancedMesh(g, MATS.plain, l.length); l.forEach((q, i) => m.setMatrixAt(i, q)); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); }
-  TREE.mats(); for (const k in TREES) { const g = PG[k](), l = TREES[k], m = new THREE.InstancedMesh(g, TREE.m, l.length); l.forEach((q, i) => m.setMatrixAt(i, q)); m.customDepthMaterial = TREE.d; m.castShadow = OPT.hi; m.receiveShadow = false; m.frustumCulled = false; scene.add(m); }
+  for (const k in PROPS) flushInst(PGEO[k](), PROPS[k], { mat: MATS.plain, cast: true, recv: 1 });
+  TREE.mats(); for (const k in TREES) flushInst(PG[k](), TREES[k], { mat: TREE.m, cast: !!OPT.hi, dep: TREE.d });
 }
 /* рельеф домов: карниз, углы, балконы, кондиционеры, водостоки. Всё выше человека, столкновения не нужны */
 function facadeBits(x, z, w, d, n, b0, mat, c) {

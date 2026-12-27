@@ -5,14 +5,14 @@
 <title>Порт-Хабар</title>
 <meta name="claude:search" content="Браузерная 3D-игра «Порт-Хабар»: криминальная песочница про ограбления в духе ROB RUN. Игрок ходит по портовому городу без маски, выбирает цель, надевает маску, отключает сигнализацию, вскрывает сейфы и витрины, уходит от полиции через мост, сдаёт товар скупщику, отмывает деньги и строит базу. Через семь игровых дней приходит облава. Есть соперники-боты и смена за полицейского. Вид от третьего лица, клавиатура и мышь или телефон.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0f2326">
+<meta name="theme-color" content="#17191b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Порт-Хабар">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,500;0,700;0,900;1,800;1,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/192.png">
@@ -23,6 +23,7 @@
 <div id="flash"></div><div id="hdir"></div>
 <div id="hud" hidden>
   <div id="tl"><div id="time"><b id="clk"></b><span id="day"></span></div><button id="mapb" aria-label="Открыть карту"><canvas id="mini" width="300" height="300"></canvas></button><div id="obj" hidden><b id="objt"></b><span id="objd"></span></div><div id="feed" aria-live="off"></div></div>
+  <canvas id="cmp" width="680" height="60" aria-hidden="true"></canvas>
   <div id="heat" hidden><div id="nst"></div><b id="hx"></b><span id="hst"></span></div>
   <div id="tr">
     <div class="m clean"><span>На счёте</span><b id="clean"></b></div>
@@ -38,7 +39,7 @@
   <button id="nade" hidden aria-label="Дымовая граната"><svg viewBox="0 0 24 24"><path d="M8 9h8v11H8zM10 9V6h4v3M14 6h4l1 4M8 13h8"/></svg><b id="naden"></b></button>
   <div id="hint" hidden><b id="hintt"></b><span id="hintd"></span></div><div id="fps" hidden></div>
   <div id="cov" hidden>В укрытии</div>
-  <div id="bl"><div id="spd" hidden><b id="spv"></b><span>км/ч</span><em id="spn"></em></div><i class="bar hp"><u id="hpb"></u></i><i class="bar ar" id="arw"><u id="arb"></u></i></div>
+  <div id="bl"><div id="spd" hidden><b id="spv"></b><span>км/ч</span><em id="spn"></em></div><div id="me"></div><i class="bar hp"><u id="hpb"></u></i><i class="bar ar" id="arw"><u id="arb"></u></i></div>
   <button id="weap" aria-label="Сменить оружие"><b id="wn"></b><span id="wa"></span></button>
   <div id="toasts" aria-live="polite"></div><div id="big" aria-live="polite"></div>
 </div>
@@ -94,6 +95,8 @@
 <script src="js/swift.js"></script>
 <script src="js/phys.js"></script>
 <script src="js/moves.js"></script>
+<script src="js/sunny.js"></script>
+<script src="js/screen.js"></script>
 <script src="js/main.js"></script>
 <script>document.getElementById('bHelp').onclick = () => UI.help(); document.getElementById('bSett').onclick = () => UI.sett();</script>
 </body>
