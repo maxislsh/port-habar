@@ -1,0 +1,16 @@
+// Полный круг пешком, клавишами: посёлок, мост, магазин, маска, касса, сейф, тревога, уход, скупка, отмывка, покупка
+const { open, help } = require('./lib'); (async () => { const { b, p } = await open({ viewport: { width: 800, height: 450 } }); await p.play(); await help(p); const e = async (n, f) => { const r = await p.evaluate(f); console.log(n, '=>', JSON.stringify(r)); const l = await p.evaluate(() => LOG.splice(0)); if (l.length) console.log('   ' + l.join('\n   ')); };
+  await e('до моста и в город', () => { const a = walk(0, -285, 60), b = walk(0, -150, 60); return [a, b, player.y]; });
+  await e('до магазина', () => { const v = ven('s24'); return [walk(v.fx, v.fz, 90), G.inCity, G.crim, G.heat]; });
+  await e('внутрь', () => { const v = ven('s24'), c = v.conts.find(c => c.kind === 'reg'); return [walk(c.fx, c.fz, 20), v.conts.map(c => c.kind + c.tier).join(), v.npcs.map(n => n.role), findAct()?.t]; }); await p.shot('rob1');
+  await e('маска и прицел', () => { hitKey = k => { inp.hits[k] = true; }; hitKey('KeyF'); run(.2); hitKey('Digit2'); run(.1); const n = ven('s24').npcs.map(q => q.p || q).find(q => q.role === 'clerk') || G.peds.find(q => q.role === 'clerk' && dist2(q, player) < 12); const d = Math.atan2(n.x - player.x, n.z - player.z); CAMR.yaw = d; inp.aim = true; run(1.5, () => { CAMR.yaw = Math.atan2(n.x - player.x, n.z - player.z); }); return [G.crim, player.w, n.mode, ven('s24').alarm]; }); await p.shot('rob2');
+  await e('касса', () => { inp.aim = false; at(ven('s24').conts.find(c => c.kind === 'reg')); return [use(/касс/), G.pocket]; });
+  await e('полки', () => { const r = []; for (const c of ven('s24').conts.filter(c => c.kind === 'shelf').slice(0, 5)) { at(c); r.push(use()); } return [r, bagUsed(G.bag), bagVal(G.bag)]; });
+  await e('дверь подсобки', () => { S.keys['s:s24'] = 1; const d = ven('s24').doors.find(d => d.lock && d.staff); tp(d.x, d.z - 1.1, 0); let r = use(); if (/нет|не то/.test(r)) { tp(d.x, d.z + 1.1, Math.PI); r = use(); } return [r, d.lock, ven('s24').cd, ven('s24').alarm]; });
+  await e('щиток за 20 секунд', () => { const v = ven('s24'), f = v.fuse, r = walk(f.x, f.z, 25); return [r, use(/щиток/), v.cd, v.alarm, v.cut | 0]; });
+  await e('сейф', () => { const c = ven('s24').conts.find(c => c.kind === 'safe'); at(c); return [use(/ключ/), G.pocket, G.haul, G.noto]; }); await p.shot('rob3');
+  await e('уход к мосту', () => { S.st.t0 = 1; const r = walk(0, -165, 90), s = [G.heat, player.hp | 0, G.peds.filter(q => q.role === 'cop').length]; return [r, s, walk(0, -300, 60), player.hp | 0]; }); await p.shot('rob4');
+  await e('торговый центр', () => { const h = HX.acts.find(a => a.id === 'gosha'); return [walk(h.x, h.z), use(/Торговый/), G.menu]; }); await p.shot('rob5');
+  await e('продать', () => { $('ml').querySelector('button')?.click(); shutMenu(); return [G.pocket, G.bag.length]; });
+  await e('стол', () => { const h = HX.acts.find(a => a.id === 'wash'); const r = [walk(h.x, h.z), use(/Отмыть/)]; $('ml').querySelector('button')?.click(); shutMenu(); run(5); return [r, S.queue | 0, S.clean | 0, G.pocket]; });
+  await e('итог', () => { shutMenu(); return [S.job, JOBS[S.job]?.t]; }); console.log('ошибок', p.errs.length); await b.close(); })();

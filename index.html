@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Порт-Хабар</title>
+<meta name="claude:search" content="Браузерная 3D-игра «Порт-Хабар»: криминальная песочница про ограбления в духе ROB RUN. Игрок ходит по портовому городу без маски, выбирает цель, надевает маску, отключает сигнализацию, вскрывает сейфы и витрины, уходит от полиции через мост, сдаёт товар скупщику, отмывает деньги и строит базу. Через семь игровых дней приходит облава. Есть соперники-боты и смена за полицейского. Вид от третьего лица, клавиатура и мышь или телефон.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f2326">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Порт-Хабар">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/192.png">
+<link rel="icon" href="icons/192.png">
+</head>
+<body>
+<canvas id="c" aria-label="Игровой мир"></canvas>
+<div id="flash"></div><div id="hdir"></div>
+<div id="hud" hidden>
+  <div id="tl"><div id="time"><b id="clk"></b><span id="day"></span></div><button id="mapb" aria-label="Открыть карту"><canvas id="mini" width="300" height="300"></canvas></button><div id="obj" hidden><b id="objt"></b><span id="objd"></span></div><div id="feed" aria-live="off"></div></div>
+  <div id="heat" hidden><div id="nst"></div><b id="hx"></b><span id="hst"></span></div>
+  <div id="tr">
+    <div class="m clean"><span>На счёте</span><b id="clean"></b></div>
+    <div class="m dirty" id="dirtyw"><span>Наличные</span><b id="dirty"></b></div>
+    <div class="m bag" id="bagw"><span>Сумка <em id="bagn"></em></span><b id="bagv"></b></div>
+  </div>
+  <div id="mark" hidden><i></i><span id="markd"></span></div>
+  <div id="cross" hidden></div><div id="says"></div>
+  <div id="rigs"></div>
+  <div id="eye" hidden><span id="eyet"></span><i><u id="eyeb"></u></i></div>
+  <div id="bot"><div id="prog" hidden><span id="progt"></span><i><u id="progb"></u></i></div><div id="act" hidden><button id="a1"></button><button id="a2"></button></div></div>
+  <button id="med" hidden aria-label="Аптечка"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM9 7V4h6v3M12 10v7M8.500 13.500h7"/></svg><b id="medn"></b></button>
+  <button id="nade" hidden aria-label="Дымовая граната"><svg viewBox="0 0 24 24"><path d="M8 9h8v11H8zM10 9V6h4v3M14 6h4l1 4M8 13h8"/></svg><b id="naden"></b></button>
+  <div id="hint" hidden><b id="hintt"></b><span id="hintd"></span></div><div id="fps" hidden></div>
+  <div id="cov" hidden>В укрытии</div>
+  <div id="bl"><div id="spd" hidden><b id="spv"></b><span>км/ч</span><em id="spn"></em></div><i class="bar hp"><u id="hpb"></u></i><i class="bar ar" id="arw"><u id="arb"></u></i></div>
+  <button id="weap" aria-label="Сменить оружие"><b id="wn"></b><span id="wa"></span></button>
+  <div id="toasts" aria-live="polite"></div><div id="big" aria-live="polite"></div>
+</div>
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <button id="tPause" class="t" aria-label="Пауза"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <button id="tFire" class="t foot" aria-label="Огонь или удар"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 .1 0M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+  <button id="tAim" class="t foot" aria-label="Прицелиться"><svg viewBox="0 0 24 24"><path d="M3 12c3-5 6-7 9-7s6 2 9 7c-3 5-6 7-9 7s-6-2-9-7zM12 9a3 3 0 1 0 .1 0"/></svg></button>
+  <button id="tView" class="t foot" aria-label="Сменить вид: плечо или от первого лица" hidden><svg viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0 .1 0M6 20c0-5 3-7 6-7s6 2 6 7M3 9l-2 2 2 2M21 9l2 2-2 2"/></svg></button>
+  <button id="tJump" class="t foot" aria-label="Прыжок"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button>
+  <button id="tDuck" class="t foot" aria-label="Присесть"><svg viewBox="0 0 24 24"><path d="M12 4v11M6 9l6 6 6-6M5 20h14"/></svg></button>
+  <button id="tMask" class="t foot" aria-label="Маска"><svg viewBox="0 0 24 24"><path d="M5 21V11a7 7 0 0 1 14 0v10M8 11h3v2H8zM13 11h3v2h-3z"/></svg></button>
+  <button id="tCar" class="t" aria-label="Сесть в машину или выйти"><svg viewBox="0 0 24 24"><path d="M3 17v-5l2.500-5.500h13L21 12v5zM3 12h18M6 17v2M18 17v2"/></svg></button>
+  <button id="tGas" class="t car">Газ</button><button id="tBrake" class="t car">Назад</button><button id="tHand" class="t car" aria-label="Ручной тормоз">Ручник</button>
+</div>
+<div id="mapv" hidden><canvas id="bigmap"></canvas><p id="maph"></p><button id="mapg" hidden>Поехать</button><button id="mapx">Закрыть карту</button></div>
+<div id="menu" hidden><div class="card"><h2 id="mt"></h2><p id="mp"></p><div id="ml"></div><button id="mx">Закрыть</button></div></div>
+<main id="start"><div>
+  <h1>Порт-<br>Хабар</h1>
+  <p>Ты сбежал из тюрьмы без гроша. Семь дней до облавы.</p>
+  <button id="bPlay" disabled>Загружаю…</button><i id="ldw"><u id="ld"></u></i>
+  <p id="sinfo"></p>
+  <button id="bHelp" class="lnk">Как играть</button><button id="bSett" class="lnk">Настройки</button>
+</div></main>
+<div id="edit" hidden><p>Перетащи кнопки, куда удобно</p><button id="edOk">Готово</button><button id="edNo">Вернуть как было</button></div>
+<div id="fade"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="data/people.js"></script>
+<script src="js/core.js"></script>
+<script src="js/build.js"></script>
+<script src="js/real.js"></script>
+<script src="js/trees.js"></script>
+<script src="js/models.js"></script>
+<script src="js/arms.js"></script>
+<script src="js/human.js"></script>
+<script src="js/cars.js"></script>
+<script src="js/surf.js"></script>
+<script src="js/map.js"></script>
+<script src="js/mood.js"></script>
+<script src="js/lens.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/heist.js"></script>
+<script src="js/base.js"></script>
+<script src="js/crew.js"></script>
+<script src="js/origin.js"></script>
+<script src="js/estate.js"></script>
+<script src="js/court.js"></script>
+<script src="js/rivals.js"></script>
+<script src="js/fight.js"></script>
+<script src="js/plans.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/pocket.js"></script>
+<script src="js/swift.js"></script>
+<script src="js/phys.js"></script>
+<script src="js/moves.js"></script>
+<script src="js/main.js"></script>
+<script>document.getElementById('bHelp').onclick = () => UI.help(); document.getElementById('bSett').onclick = () => UI.sett();</script>
+</body>
+</html>
