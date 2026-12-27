@@ -84,7 +84,6 @@ function menuShop(tab) {
   if (t > 1) for (const g of S.guns) if (g !== 'fist') { const m = (S.mk[g] || 0) + 1, q = m === 1 ? 15000 : 45000; if (m < 3 && m <= t - 1) R.push([`${WPN[g].n} Mk${m + 1}`, `Урон и магазин больше. ${money(q * sh)}`, buy(q * sh, () => { S.mk[g] = m; toast(WPN[g].n + ' Mk' + (m + 1), 'good'); }), have < q * sh]); }
   UI.menu('Чёрный рынок, раздел ' + 'I'.repeat(t), `Наличными: ${money(have)}. Открываешь товар один раз, до конца недели.`, R, { grid: 1 });
 }
-function menuGear() { const R = [], a = (n, d) => R.push([n, d]); for (const k in TOOLS) if (S.tools[k] > 0) a(`${TOOLS[k]} × ${S.tools[k]}`, ''); for (const k in GAD) { const g = S.gad[k]; if (g && (g.own || g.full)) a(GAD[k][0], `Заполнено ${Math.floor(g.p / GAD[k][1] * 100)}%, готовых ${g.full || 0}`); } if (S.evid) a('Улики × ' + S.evid, ''); if (S.med) a('Аптечки × ' + S.med, ''); for (const k in S.cards) if (S.cards[k]) a(k === 'vault' ? 'ID-карта хранилища' : 'ID-карта оружейной', ''); for (const k in S.keys) if (S.keys[k] > 0) a(keyName(k) + (S.keys[k] > 1 ? ' × ' + S.keys[k] : ''), ''); UI.menu('Снаряжение и ключи', R.length ? 'Всё это при тебе. Застрелят в маске, пропадёт.' : 'Пока пусто. Ключи ищи в баках и столах, инструменты на чёрном рынке.', R, { grid: 1 }); }
 
 /* ---------- подозрительная дверь ---------- */
 const BART = [
