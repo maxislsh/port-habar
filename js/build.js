@@ -51,8 +51,8 @@ function makeMats() {
 }
 
 /* ---------- сборка сеток: материал + клетка мира ---------- */
-const MB = new Map(), CH = 64;
-function buf(mat, x, z) { const k = mat + '|' + Math.floor(x / CH) + '|' + Math.floor(z / CH); let b = MB.get(k); if (!b) MB.set(k, b = { mat, p: [], n: [], u: [], c: [], i: [] }); return b; }
+const MB = new Map(), CH = 64; let FINE = 0; // FINE: мелкая отделка, издали её не рисуем
+function buf(mat, x, z) { const k = mat + (FINE ? '~|' : '|') + Math.floor(x / CH) + '|' + Math.floor(z / CH); let b = MB.get(k); if (!b) MB.set(k, b = { mat, fine: FINE, p: [], n: [], u: [], c: [], i: [] }); return b; }
 const FACES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 /* y: низ. us: метров на повтор текстуры. skip: какие грани не рисовать (строка из x X y Y z Z, заглавная = минус) */
 function box(x, y, z, w, h, d, color, mat = 'plain', us = 1, skip = '') {
@@ -69,7 +69,7 @@ function box(x, y, z, w, h, d, color, mat = 'plain', us = 1, skip = '') {
 }
 function geoAt(g0, m, color, mat = 'plain') { const g = g0.clone().applyMatrix4(m), c = typeof color === 'string' ? col(color) : color, P = g.attributes.position, N = g.attributes.normal, b = buf(mat, m.elements[12], m.elements[14]), s = b.p.length / 3, C = g.attributes.color; for (let i = 0; i < P.count; i++) { b.p.push(P.getX(i), P.getY(i), P.getZ(i)); b.n.push(N.getX(i), N.getY(i), N.getZ(i)); C && !color ? b.c.push(C.getX(i), C.getY(i), C.getZ(i)) : b.c.push(c.r, c.g, c.b); b.u.push(P.getX(i), P.getY(i)); } if (g.index) for (let i = 0; i < g.index.count; i++) b.i.push(s + g.index.getX(i)); else for (let i = 0; i < P.count; i++) b.i.push(s + i); }
 function flushWorld() {
-  for (const b of MB.values()) { const g = new THREE.BufferGeometry(), A = (k, a, n) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); A('position', b.p, 3); A('normal', b.n, 3); A('color', b.c, 3); A('uv', b.u, 2); g.setIndex(b.i); g.computeBoundingSphere(); const m = new THREE.Mesh(g, MATS[b.mat]); m.castShadow = !['glass', 'glow', 'road', 'walk', 'lawn', 'sand'].includes(b.mat); m.receiveShadow = b.mat !== 'glow'; m.matrixAutoUpdate = false; if (b.mat === 'glass') m.renderOrder = 3; scene.add(m); W.meshes.push(m); b.mesh = m; }
+  for (const b of MB.values()) { const g = new THREE.BufferGeometry(), A = (k, a, n) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); A('position', b.p, 3); A('normal', b.n, 3); A('color', b.c, 3); A('uv', b.u, 2); g.setIndex(b.i); g.computeBoundingSphere(); const m = new THREE.Mesh(g, MATS[b.mat]); m.castShadow = !['glass', 'rail', 'glow', 'road', 'walk', 'lawn', 'sand'].includes(b.mat); m.receiveShadow = b.mat !== 'glow'; m.matrixAutoUpdate = false; if (b.mat === 'glass') m.renderOrder = 3; scene.add(m); W.meshes.push(m); b.mesh = m; if (b.fine) { m.fine = 1; if (TOUCH) m.castShadow = false; const s = g.boundingSphere; SWIFT.L.push({ m, x: s.center.x, z: s.center.z, R: s.radius + (TOUCH ? 34 : 120), on: true }); } }
   MB.clear();
 }
 

@@ -214,14 +214,14 @@ function litter() {
 }
 // одинаковые вещи рисуются пачкой, но по кварталам: что не в кадре, видеокарта не считает
 function flushInst(g, l, set) {
-  g.computeBoundingSphere(); const big_ = l.length * (g.index ? g.index.count : g.attributes.position.count) / 3 > 6000, cell = {}, B = g.boundingSphere, sm = B.radius < 1.6; for (const q of l) { const e = q.elements, k = big_ ? Math.floor(e[12] / 80) + '_' + Math.floor(e[14] / 80) : 0; (cell[k] = cell[k] || []).push(q); }
+  g.computeBoundingSphere(); const big_ = l.length * (g.index ? g.index.count : g.attributes.position.count) / 3 > 6000, cell = {}, cs = TOUCH && set.near ? 36 : 80, B = g.boundingSphere, sm = B.radius < 1.6; for (const q of l) { const e = q.elements, k = big_ ? Math.floor(e[12] / cs) + '_' + Math.floor(e[14] / cs) : 0; (cell[k] = cell[k] || []).push(q); }
   for (const k in cell) {
     const L = cell[k], q = new THREE.BufferGeometry(), S_ = new THREE.Sphere(), bx = new THREE.Box3(), P = new THREE.Vector3(); for (const n in g.attributes) q.setAttribute(n, g.attributes[n]); q.setIndex(g.index); let sc = 1; for (const e of L) { bx.expandByPoint(P.copy(B.center).applyMatrix4(e)); sc = Math.max(sc, e.getMaxScaleOnAxis()); } bx.getBoundingSphere(S_); S_.radius += B.radius * sc; q.boundingSphere = S_;
-    const m = new THREE.InstancedMesh(q, set.mat, L.length); L.forEach((e, i) => m.setMatrixAt(i, e)); m.castShadow = set.cast && !(TOUCH && sm); m.receiveShadow = !!set.recv; if (set.dep) m.customDepthMaterial = set.dep; scene.add(m); if (big_ && sm) SWIFT.L.push({ m, x: S_.center.x, z: S_.center.z, R: S_.radius + (TOUCH ? 75 : 130), on: true });
+    const m = new THREE.InstancedMesh(q, set.mat, L.length); L.forEach((e, i) => m.setMatrixAt(i, e)); m.castShadow = set.cast && !(TOUCH && sm); m.receiveShadow = !!set.recv; if (set.dep) m.customDepthMaterial = set.dep; scene.add(m); if (big_ && sm) SWIFT.L.push({ m, x: S_.center.x, z: S_.center.z, R: S_.radius + (TOUCH ? set.near || 75 : 130), on: true });
   }
 }
 function flushProps() {
-  for (const k in PROPS) flushInst(PGEO[k](), PROPS[k], { mat: MATS.plain, cast: true, recv: 1 });
+  for (const k in PROPS) flushInst(PGEO[k](), PROPS[k], { mat: MATS.plain, cast: true, recv: 1, near: /^(flow|bal|pot|aboard|ficus|agave|bushr)/.test(k) ? 32 : 0 });
   TREE.mats(); for (const k in TREES) flushInst(PG[k](), TREES[k], { mat: TREE.m, cast: !!OPT.hi, dep: TREE.d });
 }
 /* рельеф домов: карниз, углы, балконы, кондиционеры, водостоки. Всё выше человека, столкновения не нужны */

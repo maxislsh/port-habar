@@ -3,7 +3,7 @@
 const SWIFT = {
   t: 0, k: 0, L: [], init() {
     const inner = ['in', 'tile', 'wood', 'glow'];
-    for (const m of W.meshes) if (inner.includes(Object.keys(MATS).find(k => MATS[k] === m.material))) { const s = m.geometry.boundingSphere; this.L.push({ m, x: s.center.x, z: s.center.z, R: s.radius + (m.material === MATS.glow ? 130 : 62) }); }
+    for (const m of W.meshes) if (!m.fine && inner.includes(Object.keys(MATS).find(k => MATS[k] === m.material))) { const s = m.geometry.boundingSphere; this.L.push({ m, x: s.center.x, z: s.center.z, R: s.radius + (m.material === MATS.glow ? 130 : 62) }); }
     for (const c of W.conts) this.L.push({ m: c.mesh, x: c.x, z: c.z, R: c.kind === 'crate' ? 60 : 40 });
     renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; this.cull();
   },
