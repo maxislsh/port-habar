@@ -4,10 +4,10 @@
 /* ---------- машины ---------- */
 // L длина, w полуширина, hood/belt/roof высоты, zf..zr точки кабины, acc разгон, max м/с
 const VT = {
-  sedan: { name: 'Лоцман', L: 4.7, w: .92, hood: .88, trunk: .92, roof: 1.42, zf: .95, rf: .3, rr: -1.05, zr: -1.6, wb: 2.8, acc: 8.5, max: 34, grip: 7, hp: 100, m: 1.3, price: 500, cols: ['#8d2f2b', '#2f4f7a', '#d9d3c4', '#4d6b58', '#b89a6a', '#3b3b40', '#7d8a94'] },
-  hatch: { name: 'Краб', L: 3.7, w: .82, hood: .86, trunk: 1, roof: 1.46, zf: .85, rf: .25, rr: -1.35, zr: -1.72, wb: 2.3, acc: 8, max: 30, grip: 7.5, hp: 80, m: .9, price: 300, cols: ['#d8b53a', '#c0532e', '#5a8f8a', '#e6e0d2', '#96416a'] },
+  sedan: { name: 'Лоцман', L: 4.75, w: .94, hood: .86, trunk: .98, roof: 1.4, zf: 1.1, rf: .22, rr: -.95, zr: -1.88, wb: 2.86, wr: .37, acc: 8.5, max: 34, grip: 7, hp: 100, m: 1.3, price: 500, cols: ['#8d2f2b', '#2f4f7a', '#d9d3c4', '#4d6b58', '#b89a6a', '#3b3b40', '#7d8a94'] },
+  hatch: { name: 'Краб', L: 3.75, w: .86, hood: .88, trunk: 1.02, roof: 1.47, zf: 1.02, rf: .28, rr: -1.3, zr: -1.7, wb: 2.4, wr: .35, acc: 8, max: 30, grip: 7.5, hp: 80, m: .9, price: 300, cols: ['#d8b53a', '#c0532e', '#5a8f8a', '#e6e0d2', '#96416a'] },
   low: { name: 'Барон', L: 5.3, w: .98, hood: .82, trunk: .84, roof: 1.28, zf: .7, rf: .05, rr: -1, zr: -1.65, wb: 3.1, acc: 9, max: 36, grip: 6.2, hp: 115, m: 1.5, price: 900, cols: ['#7a2f8a', '#1f6f5c', '#c23b52', '#d98a1f', '#2747a0'], stripe: true, hop: true },
-  sport: { name: 'Шквал', L: 4.3, w: .96, hood: .72, trunk: .86, roof: 1.16, zf: .85, rf: .1, rr: -.7, zr: -1.6, wb: 2.6, acc: 14, max: 50, grip: 8.6, hp: 95, m: 1.1, price: 2500, cols: ['#d2281e', '#f0b31a', '#1d1f26', '#e8e8e6', '#1c6fc0'], wing: true },
+  sport: { name: 'Шквал', L: 4.3, w: .96, hood: .72, trunk: .88, roof: 1.17, zf: .98, rf: .02, rr: -.62, zr: -1.72, wb: 2.6, wr: .37, acc: 14, max: 50, grip: 8.6, hp: 95, m: 1.1, price: 2500, cols: ['#d2281e', '#f0b31a', '#1d1f26', '#e8e8e6', '#1c6fc0'], wing: true },
   pickup: { name: 'Докер', L: 5.1, w: .98, hood: 1.08, trunk: 1.05, roof: 1.8, zf: .95, rf: .5, rr: -.5, zr: -.65, wb: 3.1, acc: 8.2, max: 31, grip: 6.4, hp: 150, m: 1.9, price: 600, cols: ['#a4432b', '#5d7486', '#e2ddcf', '#6c7a3b'], bed: true, wr: .44 },
   van: { name: 'Контейнер', L: 5, w: 1.02, hood: 1.15, trunk: 1.2, roof: 2.2, zf: 1.75, rf: 1.2, rr: -2.35, zr: -2.42, wb: 3, acc: 6.8, max: 28, grip: 6, hp: 160, m: 2.2, price: 700, cols: ['#dcd7ca', '#6d8a96', '#b9743c', '#565c4c'], wr: .42 },
   taxi: { base: 'sedan', name: 'Такси', cols: ['#f0b418'], taxi: true, price: 400 },
@@ -20,7 +20,7 @@ const VT = {
 for (const k in VT) if (VT[k].base) VT[k] = Object.assign({}, VT[VT[k].base], VT[k]);
 const _geo = {}, _paint = {};
 const MCAR = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .34, metalness: .25, envMapIntensity: .6, side: THREE.DoubleSide });
-const paintMat = c => _paint[c] || (_paint[c] = OPT.hi && !TOUCH ? new THREE.MeshPhysicalMaterial({ color: col(c), roughness: .4, metalness: .3, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: .9, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: col(c), roughness: .24, metalness: .4, envMapIntensity: .75, side: THREE.DoubleSide }));
+let paintMat = c => _paint[c] || (_paint[c] = OPT.hi && !TOUCH ? new THREE.MeshPhysicalMaterial({ color: col(c), roughness: .4, metalness: .3, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: .9, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: col(c), roughness: .24, metalness: .4, envMapIntensity: .75, side: THREE.DoubleSide }));
 const GLASS = col('#1b2630'), CHROME = col('#c9ccd0'), BLACK = col('#17171a'), RED = col('#c51d14'), CREAM = col('#fff4d4');
 function extr(shape, w, bev = .06) { const g = new THREE.ExtrudeGeometry(shape, { depth: 2 * w - 2 * bev, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 2, curveSegments: 8 }); g.translate(0, 0, -(w - bev)); g.rotateY(-Math.PI / 2); return g; }
 function quadGeo(a, b, c, d, ins = 0) { // четырёхугольник, ужатый к центру

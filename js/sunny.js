@@ -49,8 +49,8 @@ const SUN = {
   },
   // магазины: навес со светом, деревянные панели, пилястры и цоколь на глухих стенах
   dress(s, o) {
-    const w = s.w, d = s.d, H = o.H || 3.6, v = s.ven, W_ = '#fbf7ee', wood = '#a86c40'; if (v.id !== 'club' && v.id !== 'mus' && v.id !== 'bank' && v.id !== 'dock') { s.box(0, -.52, 2.66, w + .4, .1, 1, W_, 'wall', 3); s.box(0, -.5, 2.645, w - .6, .02, .5, '#ffe2ae', 'glow'); s.box(0, -1.04, 2.62, w + .5, .16, .05, '#30363a', 'metal'); }
-    const op = o.fr || [], hit_ = (L, a, m) => L.some(q => Math.abs(q.a - a) < q.w / 2 + m); for (let u = -w / 2 + .35; u < w / 2; u += .7) if (!hit_(op, u, .34)) { s.box(u, -.17, .3, .62, 2.4, .07, wood, 'wood', 1.2); s.box(u, -.21, .3, .05, 2.4, .05, '#7c4b2b', 'wood', 1); }
+    const w = s.w, d = s.d, H = o.H || 3.6, v = s.ven, W_ = '#fbf7ee', wood = '#8f6a50'; if (v.id !== 'club' && v.id !== 'mus' && v.id !== 'bank' && v.id !== 'dock') { s.box(0, -.52, 2.66, w + .4, .1, 1, W_, 'wall', 3); s.box(0, -.5, 2.645, w - .6, .02, .5, '#ffe2ae', 'glow'); s.box(0, -1.04, 2.62, w + .5, .16, .05, '#30363a', 'metal'); }
+    const op = o.fr || [], hit_ = (L, a, m) => L.some(q => Math.abs(q.a - a) < q.w / 2 + m); for (let u = -w / 2 + .35; u < w / 2; u += .7) if (!hit_(op, u, .34)) { s.box(u, -.17, .3, .62, 2.4, .07, wood, 'wood', 1.2); s.box(u, -.21, .3, .05, 2.4, .05, '#5f4433', 'wood', 1); }
     for (const [sd, L] of [[-1, (o.sd || [])[0] || []], [1, (o.sd || [])[1] || []]]) { s.box(sd * (w / 2 + .15), d / 2, 0, .1, .45, d, '#8f8a80', 'wall', 3); s.box(sd * (w / 2 + .17), d / 2, H - .1, .2, .34, d + .3, W_, 'wall', 3); for (let v_ = 1; v_ < d; v_ += 2.8) if (!hit_(L, v_, .5)) s.box(sd * (w / 2 + .15), v_, .45, .09, H - .55, .42, W_, 'wall', 3); }
     s.box(0, d + .17, H - .1, w + .3, .34, .2, W_, 'wall', 3); for (let u = -w / 2 + .6; u < w / 2; u += 2.8) if (!hit_(o.bk || [], u, .5)) s.box(u, d + .15, 0, .42, H, .09, W_, 'wall', 3);
   },
@@ -80,7 +80,7 @@ Object.assign(PGEO, {
   const u0 = buildHub; buildHub = () => { u0(); SUN.desert(); SUN.hubGreen(); SUN.green(); }; // eslint-disable-line no-func-assign
 }
 /* люди: полиция в песочной форме, прохожие одеты по-летнему */
-Object.assign(LOOK.cop, { shirt: '#d8bd8c', pants: '#45442f', hat: 'cap', hatc: '#5a5a3a', vest: '#26292d', text: 1 }); Object.assign(LOOK.cop2, { shirt: '#d8bd8c', pants: '#45442f', hat: 0, hair: '#2a1d14', tail: 1, vest: '#26292d', text: 1 });
+Object.assign(LOOK.cop, { shirt: '#d8bd8c', pants: '#45442f', hat: 'cap', hatc: '#5a5a3a', vest: '#1c1f23', text: 1 }); Object.assign(LOOK.cop2, { shirt: '#d8bd8c', pants: '#45442f', hat: 0, hair: '#2a1d14', tail: 1, vest: '#1c1f23', text: 1 });
 CIVS.forEach((c, i) => { c.shirt = ['#ff7f6a', '#38b8b4', '#f7f2e6', '#f6c23e', '#f48fb1', '#6fb7ea', '#fffdf6', '#8ed1a5', '#e84f5f', '#b79be0', '#ffa94d', '#3f7fd0'][i]; c.pants = ['#d8c39a', '#3f5f8a', '#efe6d2', '#4a5a6a'][i % 4]; if (i % 3 !== 1) { c.shorts = 1; c.sleeve = 0; } if (i % 5 === 0 && !c.fem) c.hat = 'straw'; if (i % 4 === 2) c.glasses = 1; });
 /* надпись на бортах патрульных машин */
 { const c0 = carMesh; let T; carMesh = (type, color) => { const r = c0(type, color), s = VT[type]; if (s.police && r.body) { T = T || new THREE.MeshLambertMaterial({ transparent: true, polygonOffset: true, polygonOffsetFactor: -3, map: canvasTex(512, 128, g => { g.fillStyle = '#14171b'; g.font = 'italic 900 104px "Roboto Condensed","Arial Black",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ПОЛИЦИЯ', 256, 68, 490); }, false) }); for (const q of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.62, .4), T); m.position.set(q * (s.w + .012), (s.hood + .24) / 2 + .04, -.15); m.rotation.y = q * Math.PI / 2; m.rotation.x = 0; r.body.add(m); } } return r; }; } // eslint-disable-line no-func-assign

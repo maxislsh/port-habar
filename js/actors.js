@@ -116,7 +116,7 @@ function traffic(c, dt) {
   if (Math.hypot(c.x - player.x, c.z - player.z) > 130 && !visible(c)) c.remove();
 }
 function spawnTraffic() { const n = G.cars.filter(c => c.ai === 'civ').length, max = OPT.hi ? 9 : 6; if (n >= max || player.z < -200) return; const a = NET.n.indexOf(pick(STREETS())), b = pick(NET.n[a].e.filter(street)), [p, q] = NET.pts(a, b), t = Math.random(), x = lerp(p[0], q[0], t), z = lerp(p[1], q[1], t), d = Math.hypot(x - player.x, z - player.z); if (d < 55 || d > 125 || G.cars.some(c => Math.hypot(c.x - x, c.z - z) < 9)) return; const o = { x, z, y: 0 }; if (d < 90 && visible(o)) return; const c = new Car(pick(['sedan', 'sedan', 'hatch', 'hatch', 'pickup', 'van', 'taxi', 'low', 'sport']), x, z, Math.atan2(q[0] - p[0], q[1] - p[1]), { ai: 'civ', v: 8 }); c.fr = a; c.to = b; c.pt = [p, q]; c.pi = 1; c.drv = seat(c, pick(CIVS), 1); }
-const seatY = c => clamp(c.s.roof - 1.84, -.6, .23); // голова под крышей
+const seatY = c => clamp(c.s.roof - 1.48, -.5, .3); // голова под крышей
 function seat(c, look, side) { const p = new Ped(look, c.x, c.z, 0, 'driver'); p.inCar = c; p.mode = 'sit'; scene.remove(p.root); c.body.add(p.root); p.root.position.set(side * .4, seatY(c), -.1 + (c.type === 'van' || c.type === 'swatv' ? 1.1 : 0)); p.root.rotation.y = 0; p.sd.visible = false; for (let i = 0; i < 4; i++) pose(p, .3); return p; }
 
 /* ---------- внешность ---------- */
