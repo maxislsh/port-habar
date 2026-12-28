@@ -114,7 +114,7 @@ function takeCont(c) { // забрать всё, что влезет
 function giveGun(g) { if (S.guns.includes(g)) { G.ammo.n += 30; toast(WPN[g].n + ': +30 патронов'); } else { S.guns.push(g); player.mag[g] = magOf(g); G.ammo.n += 30; equip(g); big(WPN[g].n, 'Новое оружие'); } }
 function equip(g) { if (G.role === 'cop' && !gunList().includes(g)) return; player.arm(g); player.w0 = g; player.rel = 0; }
 function smash(c) { snd.noise(.4, 6000, .7, c, 'highpass', 2500); FX.glass(c.x, c.y + 1, c.z, .5); c.glass.visible = false; if (c.ven) c.kind === 'ex' ? raise(c.ven, 'Разбит колпак', 1) : trip(c.ven, 'Разбита витрина'); takeCont(c); }
-function carryMesh() { if (player.cm) { player.root.remove(player.cm); player.cm = null; } if (G.carry) { const m = player.cm = new THREE.Mesh(contGeo('crate', true, { look: LOOKC(G.carry.id) }), MATS.plain); m.scale.setScalar(.72); m.position.set(0, .92, .46); player.root.add(m); } }
+function carryMesh() { if (player.cm) { player.root.remove(player.cm); player.cm = null; } if (G.carry) { const m = player.cm = new THREE.Mesh(contGeo('crate', true, { look: LOOKC(G.carry.id) }), MATS.plain); HANDS.cargo(m, G.carry.id); player.root.add(m); } }
 const nearP = (o, r) => { const d = Math.hypot(o.x - player.x, o.z - player.z); if (d > r) return 9e9; const a = Math.abs(angDiff(player.camh, Math.atan2(o.x - player.x, o.z - player.z))); return d + a * .6; };
 /* лучшее действие рядом: {t: подпись, s: пояснение, f: что делать, alt: второе} */
 function findAct() {
