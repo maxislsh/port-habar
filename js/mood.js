@@ -33,7 +33,7 @@ const MOOD = {
     const R_ = this.r; R_.visible = r > .02 && !inn && out; if (R_.visible) { R_.material.uniforms.c.value.copy(cam.position); R_.material.uniforms.t.value = G.time % 1000; R_.material.uniforms.o.value = r * lerp(.42, .3, n); }
     // молния
     if (r > .7 && G.on && !G.menu && chance(dt / 26)) { this.bolt = .24; this.th = rnd(.7, 2.2); } if (this.bolt > 0) { this.bolt -= dt; const f = this.bolt > .16 || this.bolt < .08 && this.bolt > 0 ? 1 : 0; hemi.intensity += f * .9 * (inn ? .3 : 1); } if (this.th > 0 && (this.th -= dt) <= 0) { snd.noise(2.6, 420, .5, null, 'lowpass', 60); }
-    if (snd.ctx && G.on) { snd.set(snd.rainG, G.menu ? 0 : r * (inn || p.car ? .035 : .1), .3); const e = p.z < -160 ? 30 : Math.min(158 - Math.abs(p.z), p.x + 158, 222 - p.x); snd.set(snd.surf, G.menu || inn ? 0 : clamp(1 - e / 60, .06, 1) * .07, .5); }
+    if (snd.ctx && G.on) { snd.set(snd.rainG, G.menu ? 0 : r * (inn || p.car ? .035 : .1), .3); const e = p.z < -160 ? 30 : shoreEdge(p.x, p.z); snd.set(snd.surf, G.menu || inn ? 0 : clamp(1 - e / 60, .06, 1) * .07, .5); }
     if (inn !== this.in_) { if (inn && G.on && inn.doors.some(d => d.kind === 'glass' && Math.hypot(d.x - p.x, d.z - p.z) < 3.4) && !(inn.cut > 0)) { snd.tone(1175, .3, .07, 'sine'); if (snd.ctx) snd.tone(932, .5, .07, 'sine', 0, snd.ctx.currentTime + .16); } this.in_ = inn; }
   }
 };

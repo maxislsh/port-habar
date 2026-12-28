@@ -12,7 +12,7 @@ const BLK = {
   side(x, z, [nx, nz, l, k]) { const P = (t, o) => [x + (nx ? nx * (k + o) : t), z + (nz ? nz * (k + o) : t)]; return { nx, nz, l, k, h: Math.atan2(nx, nz), P, B: (t, o, y, a, h, e, c, m = 'plain', us = 1, sk = '') => { const [X, Z] = P(t, o), f = FINE; if (m === 'metal' || m === 'glow' || Math.min(a, e) < .08 && m !== 'f3' && m !== 'rail') FINE = 1; box(X, y, Z, nx ? e : a, h, nx ? a : e, c, m, us, sk); FINE = f; }, prop: (k_, t, o, y, r = 0, s = 1) => { const [X, Z] = P(t, o); prop(k_, X, Z, Math.atan2(nx, nz) + r, y, s); } }; },
   front(x, z) { return this.F.some(f => x > f[0] && x < f[1] && z > f[2] && z < f[3]); },
   // на улицу смотрит сторона у края квартала
-  street(x, z, s) { const cx = Math.round((x + 96) / 64) * 64 - 96, cz = Math.round((z + 96) / 64) * 64 - 96, [X, Z] = s.P(0, 0); return (X - cx) * s.nx + (Z - cz) * s.nz > 15; },
+  street(x, z, s) { const b = blkAt(x, z), [X, Z] = s.P(0, 0); return (s.nx ? s.nx > 0 ? b.x1 - X : X - b.x0 : s.nz > 0 ? b.z1 - Z : Z - b.z0) < 24; },
   awn(s, t, y, w, c, c2, dep = 1.15) { // полосатая маркиза
     const n = Math.max(4, Math.round(w / .42)), p = [], q = [], id = [], A = col(c), B = col(c2), H = .42, L = (a, b, d, e, k, m) => { const i = p.length / 3; for (const v of [a, b, d, e]) { p.push(...v); q.push(k.r * m, k.g * m, k.b * m); } id.push(i, i + 1, i + 2, i, i + 2, i + 3); };
     for (let i = 0; i < n; i++) { const a = -w / 2 + i * w / n, b = a + w / n, k = i % 2 ? A : B; L([a, -H, dep], [b, -H, dep], [b, 0, 0], [a, 0, 0], k, 1); L([a, 0, -.01], [b, 0, -.01], [b, -H - .02, dep], [a, -H - .02, dep], k, .62); L([a, -H - .2, dep], [b, -H - .2, dep], [b, -H, dep], [a, -H, dep], k, .95); }

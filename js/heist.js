@@ -30,7 +30,7 @@ const money = n => { n = Math.round(n); return '$' + (n >= 1e6 ? (n / 1e6).toFix
 
 /* ---------- маска и роль ---------- */
 function setMask(on, silent) {
-  if (G.role === 'cop' || player.car) return; if (!on && G.done) { toast('Тебя запомнили. Маску снимешь за мостом'); return; } if (player.z < HUB.z1 + 8 && on) { toast('В посёлке маска не нужна'); return; } if (G.crim === on) return; if (on && G.peds.some(p => p.role === 'cop' && p.sees(player, 25))) { G.heat = Math.max(1, G.heat); }
+  if (G.role === 'cop' || player.car) return; if (!on && G.done) { toast('Тебя запомнили. Маску снимешь, когда выедешь из города'); return; } if (player.z < HUB.z1 + 8 && on) { toast('В посёлке маска не нужна'); return; } if (G.crim === on) return; if (on && G.peds.some(p => p.role === 'cop' && p.sees(player, 25))) { G.heat = Math.max(1, G.heat); }
   G.crim = on; dressPlayer(); snd.noise(.2, 1800, .2, null); if (on) { toast('Маска надета. Теперь ты преступник', 'hot'); toastOnce('mask', 'Держи людей на прицеле, чтобы не звонили в полицию'); }
 }
 function addNoto(n) { G.done = true; G.npt += n; let l = 1; NPT.forEach((q, i) => { if (G.npt >= q) l = i + 1; }); if (l > G.noto) { G.noto = l; snd.tone(180, .5, .2, 'sawtooth', 420); big('Дурная слава ' + l, `Скупщики платят больше: ×${KN().toFixed(2).replace('.', ',')}. Полиция злее`); } }
@@ -47,7 +47,7 @@ function raise(v, why, call) { // call: звонок проходит и при 
 function dispatch(x, z, why, v) { if (G.role === 'cop' || player.z < -285) return; if (why) toast(why, 'hot'); G.heat = Math.max(G.heat, 1); G.last = { x: G.crim && Math.hypot(player.x - x, player.z - z) < 40 ? player.x : x, z: G.crim && Math.hypot(player.x - x, player.z - z) < 40 ? player.z : z }; G.lastT = G.time; const eta = [42, 34, 28, 22, 17][G.noto - 1] + (S.perks.eta ? 10 : 0); if (!(G.eta > 0)) { G.eta = eta; G.wave = [1, 1, 2, 2, 3][G.noto - 1]; } }
 function seenBy(p) { G.last = { x: player.x, z: player.z }; G.lastT = G.time; if (!G.heat) { G.heat = 1; big('Тебя заметили', 'Уходи от полиции'); } G.heat = Math.max(G.heat, Math.min(5, G.noto)); G.done = true; }
 function spawnUnit(swat) { // патруль выезжает из-за угла по дороге к месту
-  const L = G.last || player, c = NET.n.map((n, i) => ({ n, i,  d: Math.hypot(n.x - player.x, n.z - player.z) })).filter(q => (street(q.i) || q.i === 25) && q.d > 62 && q.d < 170 && !G.cars.some(k => Math.hypot(k.x - q.n.x, k.z - q.n.z) < 9)).filter(q => q.d > 95 || !visible({ x: q.n.x, z: q.n.z, y: 0 })).sort((a, b) => a.d - b.d); const q = c[Math.min(c.length - 1, Math.random() * 3 | 0)]; if (!q) return false;
+  const L = G.last || player, c = NET.n.map((n, i) => ({ n, i,  d: Math.hypot(n.x - player.x, n.z - player.z) })).filter(q => street(q.i) && q.d > 62 && q.d < 170 && !G.cars.some(k => Math.hypot(k.x - q.n.x, k.z - q.n.z) < 9)).filter(q => q.d > 95 || !visible({ x: q.n.x, z: q.n.z, y: 0 })).sort((a, b) => a.d - b.d); const q = c[Math.min(c.length - 1, Math.random() * 3 | 0)]; if (!q) return false;
   const r = NET.route(q.i, NET.near(L.x, L.z)), nx = NET.n[r[1] ?? NET.n[q.i].e[0]], u = new Car(swat ? 'swatv' : 'police', q.n.x, q.n.z, Math.atan2(nx.x - q.n.x, nx.z - q.n.z), { ai: 'cop', siren: true }); u.crew = [seat(u, swat ? LOOK.swat : LOOK.cop, 1), seat(u, swat ? LOOK.swat : LOOK.cop2, -1)]; u.swat = swat; return true;
 }
 function copCar(c, dt) {
@@ -68,7 +68,10 @@ function police(dt) {
 }
 function spawnPatrol() { const l = STREETS().filter(n => { const d = Math.hypot(n.x - player.x, n.z - player.z); return d > 80 && d < 150; }), n = pick(l); if (!n) return; const c = new Car('police', n.x, n.z, 0, { ai: 'patrol' }); c.crew = [seat(c, LOOK.cop, 1), seat(c, LOOK.cop2, -1)]; }
 function patrolCar(c, dt) { if (G.crim && !(G.immune > G.time) && Math.hypot(player.x - c.x, player.z - c.z) < 38 && los(c, player, 1.2, 1)) { c.ai = 'cop'; seenBy(c.crew[0]); return; } if (G.heat && G.last) { c.ai = 'cop'; return; } traffic(c, dt); }
-function roadblock() { G.block = []; const n = player.z < 0, Z = n ? -176 : 176, p0 = n ? -173 : 173; for (const s of [-1, 1]) { const c = new Car('police', s * 4.1, Z, Math.PI / 2 * s + .25, { ai: 'block', siren: true }); c.crew = []; G.block.push(c); } if (dist2(player, { x: 0, z: Z }) > 60) for (const s of [-1, 1]) { const p = new Ped(LOOK.swat, s * 5, p0, 0, 'cop'); p.swat = 1; p.home = { x: s * 5, z: p0, h: n ? 0 : Math.PI }; } if (!(G.bkT > G.time)) toast(n ? 'Полиция перекрыла северный мост. Уходи через южный' : 'Полиция перекрыла южный мост. Уходи через северный', 'hot'); G.bkT = G.time + 60; }
+function roadblock() { // перекрыт ближний выезд, второй свободен
+  G.block = []; const e = nearExit(player), o = EXITS.find(q => q !== e), k = Math.sign(e.x), X = e.x - k * 22, h = -k * Math.PI / 2; for (const s of [-1, 1]) for (const q of [3.2, 8]) { const c = new Car('police', X, e.z + s * q, (s > 0 ? 0 : Math.PI) + .25, { ai: 'block', siren: true }); c.crew = []; G.block.push(c); }
+  if (dist2(player, { x: X, z: e.z }) > 60) for (const s of [-1, 1]) { const p = new Ped(LOOK.swat, X - k * 4, e.z + s * 5, h, 'cop'); p.swat = 1; p.home = { x: p.x, z: p.z, h }; } if (!(G.bkT > G.time)) toast(`Полиция перекрыла ${e.n.toLowerCase()}. Уходи через ${o.n.toLowerCase()}`, 'hot'); G.bkT = G.time + 60;
+}
 
 /* ---------- урон, смерть, арест ---------- */
 function hurtPlayer(n, by) {

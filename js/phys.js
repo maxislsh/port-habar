@@ -135,7 +135,7 @@ const blow = (p, n, by, head) => { // куда и с какой силой то�
   const f0 = flushProps; flushProps = () => { // урны и всё лёгкое становится настоящим
     for (const m of PROPS.bin || []) PHYS.add('bin', m.elements[12], m.elements[13], m.elements[14]); delete PROPS.bin; const R = seeded(77), free = (x, z, r) => !boxesNear(x, z, r).some(b => b.y1 > .3 && b.y0 < 1.5);
     for (const d of W.dumps) for (let i = 0; i < 3; i++) { const x = d.x + (R() - .5) * 5, z = d.z + (R() - .5) * 4; if (free(x, z, .4)) { PHYS.add(R() < .6 ? 'carton' : 'crate', x, baseH(x, z), z, R() * 6); if (R() < .5) PHYS.add('carton', x, baseH(x, z) + (PHYS.L[PHYS.L.length - 1].hy * 2), z, R() * 6); } }
-    for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { const [x, z] = BC(i, j); if (R() < .6) for (let k = 0; k < 4; k++) PHYS.add('cone', x + 27.4, 0, z - 14 + k * 2.2 + (R() - .5) * .2, R()); }
+    for (const b of BLKS) if (onRoad(b.x1 + 1.4, b.z) && R() < .6) for (let k = 0; k < 4; k++) PHYS.add('cone', b.x1 + 1.4, 0, b.z - 14 + k * 2.2 + (R() - .5) * .2, R());
     for (const v of W.venues) { const [a, b, c, d] = v.r; let n = 0; for (let k = 0; k < 24 && n < 4; k++) { const x = lerp(a + 1, b - 1, R()), z = lerp(c + 1, d - 1, R()); if (!free(x, z, .55) || W.doors.some(q => Math.hypot(q.x - x, q.z - z) < 1.8) || (v.npcs || []).some(q => Math.hypot(q.x - x, q.z - z) < 1)) continue; PHYS.add(/cafe|hot|club|vil/.test(v.id) ? 'chair' : R() < .7 ? 'carton' : 'crate', x, baseH(x, z), z, R() * 6); n++; } }
     f0(); PHYS.init(); }; // eslint-disable-line no-func-assign
 }

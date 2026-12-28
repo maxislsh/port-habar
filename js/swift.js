@@ -4,6 +4,9 @@ const SWIFT = {
   t: 0, k: 0, L: [], init() {
     const inner = ['in', 'tile', 'wood', 'glow'];
     for (const m of W.meshes) if (!m.fine && inner.includes(Object.keys(MATS).find(k => MATS[k] === m.material))) { const s = m.geometry.boundingSphere; this.L.push({ m, x: s.center.x, z: s.center.z, R: s.radius + (m.material === MATS.glow ? 130 : 62) }); }
+    // большой город: вывески, лампы и мелкие детали дальних кварталов тоже пропускаем
+    for (const q of W.signs) this.L.push({ m: q.sm, x: q.x, z: q.z, R: TOUCH ? 130 : 260 }); for (const l of W.lamps) if (l.m) this.L.push({ m: l.m, x: l.x, z: l.z, R: 62 });
+    for (const m of W.meshes) if (!m.fine && !inner.includes(Object.keys(MATS).find(k => MATS[k] === m.material)) && !['road', 'walk', 'lawn', 'wall', 'f0', 'f1', 'f2', 'f3', 'corr', 'brick', 'rock', 'sand'].some(k => MATS[k] === m.material)) { const s = m.geometry.boundingSphere; this.L.push({ m, x: s.center.x, z: s.center.z, R: s.radius + (TOUCH ? 120 : 330) }); }
     for (const c of W.conts) this.L.push({ m: c.mesh, x: c.x, z: c.z, R: c.kind === 'crate' ? 60 : 40 });
     renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; this.cull();
   },
@@ -24,5 +27,5 @@ const PACE = {
     if (!this.lock && TOUCH && OPT.fps === undefined && (RATIO <= this.base * .72 || OPT.rs)) { this.l30 = 1; if (!OPT.rs) { RATIO = this.base * .87; size(); } } else if (!OPT.rs && RATIO > this.base * (fx ? .68 : .46)) { RATIO *= .87; size(); } else if (fx) { LENS.cap--; this.w = t + 5000; } else return; this.save();
   },
   // всё, что впервые попадёт в кадр, готовится до начала игры: без рывков на первых поворотах
-  warm() { const T = new Set(); scene.traverse(o => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) for (const k of ['map', 'normalMap', 'roughnessMap', 'alphaMap', 'emissiveMap']) if (m[k] && m[k].image) T.add(m[k]); }); for (const t of T) renderer.initTexture(t); renderer.compile(scene, cam); const v = [cam.position.clone(), cam.quaternion.clone()]; for (const [x, y, z] of [[4, 2, 4], [40, 2, -40], [0, 2, -200]]) for (let a = 0; a < 2; a++) { cam.position.set(x, y, z); cam.rotation.set(0, a * Math.PI, 0); cam.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; draw(); } cam.position.copy(v[0]); cam.quaternion.copy(v[1]); }
+  warm() { const T = new Set(); scene.traverse(o => { for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) for (const k of ['map', 'normalMap', 'roughnessMap', 'alphaMap', 'emissiveMap']) if (m[k] && m[k].image) T.add(m[k]); }); for (const t of T) renderer.initTexture(t); renderer.compile(scene, cam); const v = [cam.position.clone(), cam.quaternion.clone()]; for (const [x, y, z] of [[-281, 2, 100], [230, 2, 144], [0, 2, 210]]) for (let a = 0; a < 2; a++) { cam.position.set(x, y, z); cam.rotation.set(0, a * Math.PI, 0); cam.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; draw(); } cam.position.copy(v[0]); cam.quaternion.copy(v[1]); }
 };

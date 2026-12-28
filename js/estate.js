@@ -23,12 +23,12 @@ function menuColl() { const all = () => [...G.bag, ...S.stash], has = i => all()
 
 /* ---------- районы ---------- */
 const TERR = {
-  P: [[-73, -73, 'Холмы'], [73, -73, 'Деловой центр'], [-73, 73, 'Пальмы'], [73, 73, 'Пляж']], cap: null, fl: [], inc: 0,
+  P: [[-318, -4, 'Холмы'], [228, 27, 'Деловой центр'], [-32, 259, 'Пальмы'], [-281, 354, 'Пляж']], cap: null, fl: [], inc: 0,
   dots(f) { this.P.forEach(([x, z, n], i) => f(x, z, S.terr[i] ? '#7df0c0' : '#8b5cf6', n + (S.terr[i] ? ', твой' : ''), 4)); },
   act: i => () => { if (G.role === 'cop' || S.terr[i] || TERR.cap) return null; const n = TERR.P[i][2]; if (!G.crim) return { t: 'Район: ' + n, s: 'Сначала надень маску', f: needMask }; return { t: 'Захватить район: ' + n, s: 'Продержись 45 секунд у флага', f: () => { TERR.cap = { i, t: 45, L: [] }; big('Захват: ' + n, 'Держись у флага. Чужая группа уже едет'); addNoto(5); } }; },
   tick(dt) {
     const n = S.terr.filter(Boolean).length; if (n && (this.inc += dt) > 60) { this.inc = 0; const v = n * 2500; S.dirty = Math.min(CASHCAP(), S.dirty + v); feed('Районы', 'заведения заплатили ' + money(v)); } const c = this.cap; if (!c) return; const [x, z, nm] = this.P[c.i], d = Math.hypot(player.x - x, player.z - z); if (d > 26 || player.dead || !G.crim) { this.cap = null; toast('Захват сорван', 'hot'); return; } const t0 = c.t; c.t -= dt; if (Math.ceil(c.t / 5) !== Math.ceil(t0 / 5)) toast(`Захват: ${Math.ceil(c.t)} с`);
-    if (t0 > 38 && c.t <= 38 || t0 > 18 && c.t <= 18) for (let k = 0; k < 2; k++) { const v = W.venues.filter(v => v.id !== 'pol').sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0], p = spawnBot(v); if (!p) continue; const a = rnd(TAU); p.x = clamp(x + Math.sin(a) * 24, -150, 214); p.z = clamp(z + Math.cos(a) * 24, -150, 150); pushOut(p, .35, 1.7); p.mad = 1; p.tst = 1; p.val = 3000; p.c = { fx: x, fz: z }; p.phase = 0; }
+    if (t0 > 38 && c.t <= 38 || t0 > 18 && c.t <= 18) for (let k = 0; k < 2; k++) { const v = W.venues.filter(v => v.id !== 'pol').sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0], p = spawnBot(v); if (!p) continue; const a = rnd(TAU); [p.x, p.z] = inTown(x + Math.sin(a) * 24, z + Math.cos(a) * 24); pushOut(p, .35, 1.7); p.mad = 1; p.tst = 1; p.val = 3000; p.c = { fx: x, fz: z }; p.phase = 0; }
     if (c.t <= 0) { S.terr[c.i] = 1; this.cap = null; this.sync(); snd.fanfare(); big(nm + ' теперь твой', 'Заведения платят $2 500 в минуту'); S.st.terr = 1; }
   },
   day() { S.terr.forEach((v, i) => { if (v && chance(.3)) { S.terr[i] = 0; feed(pick(BOTN), 'отбил район ' + this.P[i][2]); } }); this.sync(); }, sync() { this.fl.forEach((m, i) => m.material.color.copy(col(S.terr[i] ? '#7df0c0' : '#8b5cf6'))); }

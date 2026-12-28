@@ -51,8 +51,8 @@ function makeMats() {
 }
 
 /* ---------- сборка сеток: материал + клетка мира ---------- */
-const MB = new Map(), CH = 64; let FINE = 0; // FINE: мелкая отделка, издали её не рисуем
-function buf(mat, x, z) { const k = mat + (FINE ? '~|' : '|') + Math.floor(x / CH) + '|' + Math.floor(z / CH); let b = MB.get(k); if (!b) MB.set(k, b = { mat, fine: FINE, p: [], n: [], u: [], c: [], i: [] }); return b; }
+const MB = new Map(), CH = 64, GRND = { road: 1, walk: 1, brick: 1, sand: 1, rail: 1, lawn: 1 }; let FINE = 0; // FINE: мелкая отделка, издали её не рисуем
+function buf(mat, x, z) { const q = GRND[mat] ? 150 : CH, k = mat + (FINE ? '~|' : '|') + Math.floor(x / q) + '|' + Math.floor(z / q); let b = MB.get(k); if (!b) MB.set(k, b = { mat, fine: FINE, p: [], n: [], u: [], c: [], i: [] }); return b; }
 const FACES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 /* y: низ. us: метров на повтор текстуры. skip: какие грани не рисовать (строка из x X y Y z Z, заглавная = минус) */
 function box(x, y, z, w, h, d, color, mat = 'plain', us = 1, skip = '') {
@@ -106,7 +106,7 @@ function los(a, b, ha = 1.55, hb = 1.3) { const dx = b.x - a.x, dy = b.y + hb - 
 
 /* ---------- путь пешком: сетка 0,5 м, клетки считаются по мере надобности ---------- */
 const NAV = {
-  x0: -162, z0: -432, w: 776, h: 1280, g: null, left: 0, stamp: null, G: null, F: null, n: 0,
+  x0: -446, z0: -432, w: 1776, h: 1820, g: null, left: 0, stamp: null, G: null, F: null, n: 0,
   init() { const n = this.w * this.h; this.g = new Uint8Array(n); this.st = new Uint32Array(n); this.G = new Float32Array(n); this.F = new Int32Array(n); },
   free(i, j) { if (i < 0 || j < 0 || i >= this.w || j >= this.h) return false; const k = j * this.w + i; let v = this.g[k]; if (!v) { const x = this.x0 + i / 2 + .25, z = this.z0 + j / 2 + .25, y = baseH(x, z); v = 1; for (const b of boxesNear(x, z, .35)) if (b.y1 > y + .5 && b.y0 < y + 1.6 && !b.soft) { v = 2; break; } this.g[k] = v; } return v === 1; },
   dirty(b) { for (let i = Math.floor((b.x0 - 1 - this.x0) * 2); i <= (b.x1 + 1 - this.x0) * 2; i++) for (let j = Math.floor((b.z0 - 1 - this.z0) * 2); j <= (b.z1 + 1 - this.z0) * 2; j++) if (i >= 0 && j >= 0 && i < this.w && j < this.h) this.g[j * this.w + i] = 0; },
