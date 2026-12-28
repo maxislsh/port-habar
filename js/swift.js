@@ -7,11 +7,12 @@ const SWIFT = {
     // большой город: вывески, лампы и мелкие детали дальних кварталов тоже пропускаем
     for (const q of W.signs) this.L.push({ m: q.sm, x: q.x, z: q.z, R: TOUCH ? 130 : 260 }); for (const l of W.lamps) if (l.m) this.L.push({ m: l.m, x: l.x, z: l.z, R: 62 });
     for (const m of W.meshes) if (!m.fine && !inner.includes(Object.keys(MATS).find(k => MATS[k] === m.material)) && !['road', 'walk', 'lawn', 'wall', 'f0', 'f1', 'f2', 'f3', 'corr', 'brick', 'rock', 'sand'].some(k => MATS[k] === m.material)) { const s = m.geometry.boundingSphere; this.L.push({ m, x: s.center.x, z: s.center.z, R: s.radius + (TOUCH ? 120 : 330) }); }
-    for (const c of W.conts) this.L.push({ m: c.mesh, x: c.x, z: c.z, R: c.kind === 'crate' ? 60 : 40 });
+    for (const c of W.conts) this.L.push({ m: c.mesh, x: c.x, z: c.z, R: c.kind === 'crate' ? 60 : 40, S: 13 });
+    for (const o of this.L) o.cs = o.m.castShadow;
     renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; this.cull();
   },
   // слой 7 камера не видит: mesh.visible трогать нельзя, он хранит состояние добычи
-  cull() { const x = cam.position.x, z = cam.position.z; for (const o of this.L) { const on = Math.hypot(o.x - x, o.z - z) < o.R; if (o.on !== on) { o.on = on; const l = on ? 0 : 7; o.m.layers.set(l); for (const c of o.m.children) c.layers.set(l); } } },
+  cull() { const x = cam.position.x, z = cam.position.z; for (const o of this.L) { const d = Math.hypot(o.x - x, o.z - z), on = d < o.R; if (o.S && o.cs) o.m.castShadow = d < o.S; if (o.on !== on) { o.on = on; const l = on ? 0 : 7; o.m.layers.set(l); for (const c of o.m.children) c.layers.set(l); } } },
   tick(dt) { if ((this.t -= dt) < 0) { this.t = .25; this.cull(); } if (!TOUCH && !PACE.weak || ++this.k % 2) renderer.shadowMap.needsUpdate = true; }
 };
 /* Ровные кадры: меряет скорость, сам снижает чёткость, а когда 60 не тянет, держит ровные 30 с картинкой получше */
