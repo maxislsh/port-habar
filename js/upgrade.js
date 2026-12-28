@@ -14,6 +14,9 @@ for (const [k, u] of Object.entries({
 })) UPS[k] = u;
 Object.assign(UPS.fence, ['Сетчатый забор', 15000, 'Налётчики лезут дольше: защита +25%']); Object.assign(UPS.safe, ['Малый сейф', 50000, 'При налёте уносят вдвое меньше']); Object.assign(UPS.trunk, ['Сумки в кузов I', 30000, 'Ещё 10 мест и прочнее']); Object.assign(UPS.turbo, ['Турбина I', 35000, 'Фургон разгоняется быстрее']); Object.assign(UPS.wash2, ['Счётчик банкнот I', 25000, 'Отмывает втрое быстрее']); Object.assign(UPS.wash3, ['Счётчик банкнот II', 90000, 'Ещё вдвое быстрее']); Object.assign(UPS.coll, ['Стол коллекций', 30000, 'Обычный набор за $50 000']);
 
+/* Неделя длится 70 минут, поэтому участок, станки и дерево стоят на 40% дешевле первых прикидок: средний игрок ставит станки к середине недели.
+   Проверено прогоном недели слабым, средним и сильным игроком, tests/week.js */
+const CUT = n => n < 5000 ? n : Math.round(n * .6 / 500) * 500; for (const k in UPS) UPS[k][1] = CUT(UPS[k][1]);
 const UPT = {
   N: {}, B: [['gun', 'Оружие'], ['car', 'Машины'], ['doc', 'Документы'], ['prod', 'Производство'], ['fur', 'Обстановка'], ['bld', 'Строительство'], ['gear', 'Снаряжение'], ['tech', 'Техника']], cur: 'gear', R: ['', 'I', 'II', 'III'],
   /* строка ветки: [id, после чего, уровень, цена изучения, особое]. Цену покупки и действие даёт MARKET или UPS */
@@ -29,7 +32,7 @@ const UPT = {
     add('gear', [['med', 0, 1, 1000], ['bag1', 0, 1, 5000], ['bag2', 'bag1', 2, 25000], ['bag3', 'bag2', 3, 75000], ['vest', 0, 1, 3000], ['vest2', 'vest', 2, 15000], ['smoke', 0, 1, 3000]]);
     add('tech', [['pick', 0, 1, 1500], ['lom', 'pick', 1, 2500], ['mini', 'pick', 2, 10000], ['gcam', 0, 1, 8000], ['gtab_', 'gcam', 2, 20000, { m: 'gtab' }], ['gusb', 'gcam', 1, 8000], ['gbox', 'gusb', 3, 40000], ['tip', 0, 1, 4000]]);
     const M = {}; for (const m of MARKET) M[m[0]] = m; for (const k in this.N) { const N = this.N[k], m = M[N.mk || k], f = N.b !== 'gun' && !['gear', 'tech'].includes(N.b); if (k === 'gtab_') { const q = M.gtab; Object.assign(N, { n: q[2], d: q[3], c: q[5], fn: q[7] }); } else if (f && UPS[k]) Object.assign(N, { n: UPS[k][0], d: UPS[k][2], c: UPS[k][1], base: 1 }); else if (m) Object.assign(N, { n: m[2], d: m[3], c: m[5], can: m[6], fn: m[7] }); N.acc = f && N.b !== 'doc' && (!m || !!N.base); }
-    for (const b of this.B) this.place(b[0]);
+    for (const k in this.N) this.N[k].u = CUT(this.N[k].u); for (const b of this.B) this.place(b[0]);
   },
   // место каждой ступени: столбец по глубине, строка по порядку, чтобы дети шли справа от родителя
   place(b) { const L = Object.values(this.N).filter(n => n.b === b); let r = 0; const go = (n, d) => { n.x = d; n.y = r; const K = L.filter(q => q.up === n.id); if (!K.length) { r++; return; } K.forEach(q => go(q, d + 1)); }; L.filter(n => !n.up).forEach(n => go(n, 0)); },

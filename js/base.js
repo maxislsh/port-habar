@@ -12,7 +12,7 @@ const PLOT = { x: -48, z: -385, w: 34, d: 34 }, STASH = { x: -57, z: -394 }, UPS
   grow: ['Оранжерея', 60000, 'Куст из города даёт мешки урожая для скупщика'], lab: ['Лаборатория', 110000, 'Канистра из города, концентрат, кристаллы'], bench: ['Верстак для груза', 40000, 'Вскрывает ящики и переносные сейфы'], contra: ['Верстак контрабанды', 40000, 'Перепаковывает контрабанду в премиум-груз'], coll: ['Стол коллекций', 30000, 'Наборы редкостей дороже, чем поштучно'],
   van: ['Свой фургон и подъёмник', 28000, 'Ждёт у ворот каждую вылазку, 14 мест в кузове'], turbo: ['Турбокомплект', 35000, 'Фургон разгоняется быстрее', 'van'], trunk: ['Усиленный кузов', 30000, 'Ещё 10 мест и прочнее', 'van'] };
 const RIVAL = [{ n: 'Двор Крота', x: 44, z: -390, w: 28, d: 30, g: 3 }, { n: 'Ангар Сизого', x: 82, z: -392, w: 26, d: 34, g: 4 }], inRival = p => RIVAL.find(r => Math.abs(p.x - r.x) < r.w / 2 + 4 && Math.abs(p.z - r.z) < r.d / 2 + 4);
-const washRate = () => S.up.wash4 ? 2500 : S.up.wash3 ? 1500 : S.up.wash2 ? 750 : 250, washFee = () => 0, worth = () => (S.plot ? 100000 : 0) + S.clean + S.dirty + S.queue + Object.keys(S.up).reduce((a, k) => a + (UPS[k] && S.up[k] ? UPS[k][1] : 0), 0);
+const washRate = () => S.up.wash4 ? 2500 : S.up.wash3 ? 1500 : S.up.wash2 ? 750 : 250, washFee = () => 0, worth = () => (S.plot ? 60000 : 0) + S.clean + S.dirty + S.queue + Object.keys(S.up).reduce((a, k) => a + (UPS[k] && S.up[k] ? UPS[k][1] : 0), 0);
 function save() { S.seen = Date.now(); if (!G.on || G.over || player.z > -285 || G.raid || G.role === 'cop') return; S.bag = G.bag; S.pocket = G.pocket; S.guns = S.guns; S.ammo = G.ammo; S.mag = player.mag; S.arm = G.arm || 0; store.set('save', S); }
 
 /* ---------- посёлок ---------- */
@@ -81,7 +81,7 @@ function ownVan() { let c = G.cars.find(q => q.own); if (!S.up.van) return; if (
 /* ---------- время, облава ---------- */
 const BOTN = ['Тихий_Омут', 'vasya_3000', 'КотБаюн', 'Zloy_Bobr', 'ПапаКарло', 'NePalites', 'Бабуля88', 'mr_Lom', 'Шпрота', 'КапитанНемо'];
 const freshTop = () => BOTN.slice(0, 7).map((n, i) => ({ n, w: 9000 + i * 7000, r: rnd(.6, 1.5) }));
-const sentence = () => Math.min(40, 1 + Math.floor(worth() / 500000));
+const sentence = () => Math.min(40, 1 + Math.floor(worth() / 250000));
 function newDay() { S.day++; S.riv = S.riv.map(v => v + 26000 * S.day * .5); S.raidD = 0; for (const r of RIVAL) if (r.c) setCont(r.c, true); if (S.day > 7) { finale(); return; } big('День ' + S.day, S.day === 7 ? 'Последний. Ночью придут федералы' : 'До облавы ' + (8 - S.day) + ' ' + (8 - S.day === 1 ? 'день' : 8 - S.day < 5 ? 'дня' : 'дней')); hubPeople(); }
 function finale() {
   if (G.over) return; G.over = true; const w = worth(), l = [...S.top, { n: 'Ты', w, me: 1 }].sort((a, b) => b.w - a.w), pl = l.findIndex(q => q.me) + 1, y = sentence(); snd.siren(0, 0); snd.sad(); if (player.car) leaveCar(true);
@@ -92,9 +92,11 @@ function clockTick(dt) {
   // налёт на базу
   if (!G.raid && S.plot && S.day > 1 && !S.raidD && S.dirty + S.queue > 15000 && G.role !== 'cop' && chance(dt / 260)) startRaid(); if (G.raid) raidTick(dt); if ((G.sv = (G.sv || 0) + dt) > 15) { G.sv = 0; save(); }
 }
+// доля наличных, которую уносят с пустой базы: в начале недели мягче
+const raidShare = () => Math.min(.5, .1 + S.day * .06);
 function startRaid() { S.raidD = 1; G.raid = { t: player.z < -285 ? 4 : raidWarn(), st: 'wait', got: 0 }; big('На базу лезут!', player.z < -285 ? 'Защищай тайник' : `Есть ${raidWarn()} секунд, чтобы вернуться`); snd.tone(700, .5, .25, 'square', 400); }
 function raidTick(dt) {
-  const r = G.raid; if (r.st === 'wait') { r.t -= dt; if (player.z < -290 && r.t > 6) r.t = 6; if (r.t <= 0) { if (player.z > -285) { const d = defence(), n = Math.round((S.dirty + S.queue) * .5 * (1 - d) * raidCut()), a = Math.min(S.dirty, n); S.dirty -= a; S.queue = Math.max(0, S.queue - (n - a)); G.raid = null; toast('Базу обчистили: минус ' + money(n), 'hot'); feed('налётчики', 'вынесли с твоей базы ' + money(n)); return; } r.st = 'fight'; r.l = []; const n = Math.min(5, 2 + Math.floor(S.day / 2)); for (let i = 0; i < n; i++) { const p = new Ped(pick(CIVS.map(c => Object.assign({}, c, { mask: MASKS[1 + i % 4] })).slice(0, 5)), rnd(-90, -30), -424 + rnd(3), 0, 'raider'); p.arm(i % 2 ? 'smg' : 'pistol'); p.nick = pick(BOTN); r.l.push(p); } } }
+  const r = G.raid; if (r.st === 'wait') { r.t -= dt; if (player.z < -290 && r.t > 6) r.t = 6; if (r.t <= 0) { if (player.z > -285) { const d = defence(), n = Math.round((S.dirty + S.queue) * raidShare() * (1 - d) * raidCut()), a = Math.min(S.dirty, n); S.dirty -= a; S.queue = Math.max(0, S.queue - (n - a)); G.raid = null; toast('Базу обчистили: минус ' + money(n), 'hot'); feed('налётчики', 'вынесли с твоей базы ' + money(n)); return; } r.st = 'fight'; r.l = []; const n = Math.min(5, 2 + Math.floor(S.day / 2)); for (let i = 0; i < n; i++) { const p = new Ped(pick(CIVS.map(c => Object.assign({}, c, { mask: MASKS[1 + i % 4] })).slice(0, 5)), rnd(-90, -30), -424 + rnd(3), 0, 'raider'); p.arm(i % 2 ? 'smg' : 'pistol'); p.nick = pick(BOTN); r.l.push(p); } } }
   else { const al = r.l.filter(p => !p.dead && !p.gone); if (!al.length) { G.raid = null; if (r.got) toast('Налёт окончен. Унесли ' + money(r.got), 'hot'); else { const b = 4000 * S.day; G.pocket += b; big('База отбита', 'С налётчиков снято ' + money(b)); S.st.def = 1; jobs(); } } }
 }
 
