@@ -1,6 +1,6 @@
 'use strict';
 /* Посёлок Отмель, своя база, деньги, семь дней до облавы, соперники-боты, смена полицейского, поручения */
-const DAY = 600;
+const DAY = 600, RT = DAY / 86400; // сутки в делениях часов; за секунду игры проходит секунда, как в жизни
 const fresh = m => Object.assign({ v: 3, day: 1, clock: 200, clean: 0, dirty: 0, queue: 0, guns: ['fist'], ammo: { n: 0 }, mag: {}, tools: {}, keys: {}, un: {}, gad: {}, mk: {}, lock: {}, raw: {}, m: {}, terr: [0, 0, 0, 0], debt: 15000, acc: 0, plot: 0, esc: 0, met: 0, med: 0, evid: 0, earn: 0, grade: 0, cards: {}, bagL: 0, bag: [], pocket: 0, up: {}, stash: [], perks: {}, years: 0, spent: 0, best: 0, season: 1, job: 0, st: { v: {}, kill: 0, dead: 0, bust: 0, sold: 0, wash: 0, trips: 0, arrests: 0, quiet: 0, carHaul: 0 }, riv: [30000, 60000], cars: [], mask: '#16181b', fem: 0, top: null, arm: 0 }, m);
 let S = Object.assign(fresh(), store.get('save', {}));
 if (S.v < 3) { // сохранения прошлых версий: патроны общие, инструменты штучные, участок уже свой
@@ -47,7 +47,7 @@ function buildHub() {
   hubNpc('gosha', 'Гоша Линза', { skin: '#e2ac88', shirt: '#a8703a', pants: '#3a3a40', hair: '#b8b2a6', beard: 1, glasses: 1, big: 1, sleeve: 1 }, 28, -322.6, 0, null, () => ({ t: 'Торговый центр', s: S.plot ? 'Гоша Линза берёт всё' : 'Только для владельцев участка', f: () => menuSell('center') }));
   hubNpc('shurup', 'Шуруп', { skin: '#d99c72', shirt: '#4a5b3e', pants: '#2b2b30', hat: 'cap', hatc: '#ff2e7e', hair: '#4a2e1c', stubble: 1, tank: 1 }, 52, -321.4, 0, null, () => ({ t: 'Чёрный рынок', s: 'Ноутбук на стойке', f: () => menuShop() })); hubNpc('varya', 'Тётя Варя', { skin: '#e8b48c', shirt: '#7a2f45', pants: '#3a3f56', fem: 1, hair: '#b8b2a6', sleeve: 1, glasses: 1, old: 1 }, -50, -312, 0, null, () => ({ t: 'Поговорить', s: 'Тётя Варя', f: menuVarya }));
   
-  const [px, pz] = s.p(-9, 24.6), [wx, wz] = s.p(4, 23.8), [bx, bz] = s.p(-5, 18.6); HX.acts.push({ x: px, z: pz, r: 2, id: 'stash', a: () => S.plot ? ({ t: 'Тайник', s: 'Деньги, оружие, улучшения', f: menuBase }) : null }, { x: wx, z: wz, r: 2, id: 'wash', a: () => S.plot ? ({ t: 'Отмыть деньги', s: washInfo(), f: menuWash }) : null }, { x: bx, z: bz, r: 1.8, id: 'bed', a: () => S.plot ? ({ t: 'Поспать до утра', s: 'День пройдёт, раны заживут', f: sleep }) : null });
+  const [px, pz] = s.p(-9, 24.6), [wx, wz] = s.p(4, 23.8), [bx, bz] = s.p(-5, 18.6); HX.acts.push({ x: px, z: pz, r: 2, id: 'stash', a: () => S.plot ? ({ t: 'Тайник', s: 'Деньги, оружие, улучшения', f: menuBase }) : null }, { x: wx, z: wz, r: 2, id: 'wash', a: () => S.plot ? ({ t: 'Отмыть деньги', s: washInfo(), f: menuWash }) : null }, { x: bx, z: bz, r: 1.8, id: 'bed', a: () => S.plot ? ({ t: 'Поспать', s: 'До утра или до вечера, раны заживут', f: menuSleep }) : null });
   const pol = W.venues.find(v => v.id === 'pol'); HX.acts.push({ x: pol.fx - 3.4 * Math.abs(pol.s.U[0]), z: pol.fz - 3.4 * Math.abs(pol.s.U[1]), r: 2.2, id: 'duty', a: () => G.role === 'cop' ? { t: 'Сдать смену', s: money(G.shift.pay), f: () => endShift() } : G.crim ? null : { t: 'Заступить на смену', s: 'Поиграть за полицию', f: menuDuty } });
   RIVAL.forEach((r, i) => HX.acts.push({ x: r.c.fx, z: r.c.fz, r: 1.8, a: () => r.c.full && !r.c.rig ? { t: 'Взломать сейф соседа', s: 'Внутри около ' + money(S.riv[i]), f: () => { const go = () => { setCont(r.c, false); G.pocket += S.riv[i]; S.earn += S.riv[i]; toast('+' + money(S.riv[i]) + ' наличными', 'cash'); S.riv[i] = 8000; r.done = S.day; snd.coin(); }; S.tools.mini ? RIG.put('mini', r.c, null, 60, go) : act(25, 'Ломаю сейф', go); } } : null }));
 }
@@ -66,7 +66,13 @@ const defence = () => .1 + (S.up.fence ? .25 : 0) + (S.up.fence2 ? .08 : 0) + (S
 const PERKS = { bag: ['Осьминог', 'Сумка на 3 места больше'], hand: ['Кошка', 'Все действия руками быстрее на 20%'], hp: ['Кит', 'Урон меньше на 15%'], safe: ['Ключ', 'Дрели работают на четверть быстрее'], eta: ['Туман', 'Наряд едет на 10 секунд дольше'], shop: ['Чайка', 'Скидка 20% на чёрном рынке'], run: ['Волна', 'Бег быстрее, вырваться легче'], start: ['Маяк', 'Новая неделя начинается с $25 000'] }, PK = Object.keys(PERKS);
 function menuLook() { UI.menu('Гардероб', 'Маску видно, только когда она надета.', [[S.fem ? 'Героиня' : 'Герой', 'Нажми, чтобы сменить', () => { S.fem = S.fem ? 0 : 1; S.fem = +S.fem; dressPlayer(); menuLook(); }], ...MASKS.map((c, i) => [['Чёрная', 'Красная', 'Белая', 'Синяя', 'Жёлтая', 'Зелёная'][i] + ' маска' + (S.mask === c ? ' · выбрана' : ''), '', () => { S.mask = c; dressPlayer(); save(); menuLook(); }, S.mask === c]), ['Готово', '', () => { }]], { grid: 1 }); }
 function menuTop() { const l = [...S.top, { n: 'Ты', w: worth(), me: 1 }].sort((a, b) => b.w - a.w); UI.menu('Таблица недели', 'Соперники под управлением компьютера. Обгони всех до облавы.', l.map((q, i) => [`${i + 1}. ${q.n}`, money(q.w), null, false, null, q.me])); }
-function sleep() { if (G.raid) return toast('Какой сон, на базу лезут!', 'hot'); fade(() => { const l = S.clock < 230 ? 230 - S.clock : DAY - S.clock + 230, w = Math.min(S.queue, washRate() * l); washTick(l); machSkip(l); S.clock += l; if (S.clock >= DAY) { S.clock -= DAY; newDay(); } player.hp = 100; toast(w > 0 ? 'За ночь отмыто ' + money(w) : 'Утро', 'good'); save(); }); }
+// лечь можно до утра или до вечера; станки и отмывка за ночь работают столько же, сколько раньше
+function menuSleep() {
+  if (G.raid) return toast('Какой сон, на базу лезут!', 'hot'); const m = S.clock < 230, R = [['До утра', m ? 'Встанешь сегодня в девять' : S.day >= 7 ? 'Проснёшься уже к облаве, неделя закончится' : 'Наступит день ' + (S.day + 1), () => sleep()]]; if (S.clock < 480) R.push(['До вечера', 'Сегодня, восемь часов вечера', () => sleep(500)]); R.push(['Не ложиться', '', () => { }]);
+  UI.menu('Поспать', 'Время идёт как в жизни. Сон его проматывает и лечит раны.', R);
+}
+const topGrow = l => { for (const q of S.top) q.w += l * q.r * (18 + S.day * 34); };
+function sleep(to) { if (G.raid) return toast('Какой сон, на базу лезут!', 'hot'); fade(() => { const l = to ? to - S.clock : S.clock < 230 ? 230 - S.clock : DAY - S.clock + 230, w = Math.min(S.queue, washRate() * l); washTick(l); machSkip(l); topGrow(l); S.clock += l; if (S.clock >= DAY) { S.clock -= DAY; newDay(); } player.hp = 100; toast(w > 0 ? 'Пока спал, отмыто ' + money(w) : to ? 'Вечер' : 'Утро', 'good'); save(); }); }
 function washTick(dt) { if (S.queue > 0) { const n = Math.min(S.queue, washRate() * dt); S.queue -= n; S.clean += n * (1 - washFee()); if (S.queue < 1) { S.queue = 0; toast('Стирка закончена. На счёте: ' + money(S.clean), 'good'); } } }
 
 /* ---------- вход в город и выход ---------- */
@@ -88,7 +94,7 @@ function finale() {
   UI.menu('Облава', `Федералы забрали всё: деньги, участок, оружие. Осталось то, что на коже. Место в таблице недели: ${pl}. Капитал: ${money(w)}. Ранг: ${RANK()[0]}.`, [['Начать новую неделю', `Приговор: ${y} ${y === 1 ? 'год' : y < 5 ? 'года' : 'лет'}. Срок тратится на татуировки в тюрьме`, () => { const keep = { years: S.years + y, spent: S.spent, perks: S.perks, grade: S.grade, season: S.season + 1, best: Math.max(S.best, w), mask: S.mask, fem: S.fem, job: 5, cars: [] }; S = fresh(keep); if (S.perks.start) S.pocket = 25000; S.top = freshTop(); store.set('save', S); store.set('fresh', 1); location.reload(); }]], { lock: true, cls: 'hot' });
 }
 function clockTick(dt) {
-  S.clock += dt; washTick(dt); if (S.clock >= DAY) { S.clock -= DAY; newDay(); } for (const q of S.top) q.w += dt * q.r * (18 + S.day * 34); if (S.day === 7 && S.clock > DAY - 90 && !G.wrn) { G.wrn = 1; big('Полторы минуты до облавы', 'Сдай всё, что успеешь'); }
+  S.clock += dt * RT; washTick(dt); if (S.clock >= DAY) { S.clock -= DAY; newDay(); } topGrow(dt * RT); if (S.day === 7 && S.clock > DAY - 900 * RT && !G.wrn) { G.wrn = 1; big('Пятнадцать минут до облавы', 'Сдай всё, что успеешь'); }
   // налёт на базу
   if (!G.raid && S.plot && S.day > 1 && !S.raidD && S.dirty + S.queue > 15000 && G.role !== 'cop' && chance(dt / 260)) startRaid(); if (G.raid) raidTick(dt); if ((G.sv = (G.sv || 0) + dt) > 15) { G.sv = 0; save(); }
 }

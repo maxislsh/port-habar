@@ -44,7 +44,7 @@ const K_ = (t, k) => TOUCH ? t : k, HINT = {
     ['med', () => S.med > 0 && player.hp < 60, 'Аптечка', () => K_('Белая кнопка с крестом', 'Клавиша H')],
     ['bot', () => RIV.alive().some(p => dist2(p, player) < 14 && !p.inCar), 'Соперник', () => 'Подойди и поговори: он продаст, купит или пойдёт с тобой на дело. Наглый потребует сумку'],
     ['roof', () => W.ladders.some(l => Math.hypot(l.x - player.x, l.z - player.z) < 3.5), 'Лестница', () => 'На крыше можно отсидеться. Там же бывает тайник'],
-    ['car', () => player.car, 'За рулём', () => K_('Газ справа, левый палец рулит', 'WASD, пробел ручник, G выйти') + '. Добычу вози в багажнике']
+    ['car', () => player.car, 'За рулём', () => K_('Газ справа, левый палец рулит', 'WASD, пробел ручник, E выйти') + '. Добычу вози в багажнике']
   ],
   tick(dt) { if (!G.on || G.menu || G.map) return; OPT.hint = OPT.hint || {}; if (this.cur) { if ((this.T -= dt) <= 0) { this.cur = null; this.wait = 2.5; UI.show('hint', false); } return; } if ((this.wait -= dt) > 0 || G.role === 'cop' || player.dead || player.busted) return; const h = this.L.find(h => !OPT.hint[h[0]] && h[1]()); if (!h) return; OPT.hint[h[0]] = 1; store.set('opt', OPT); this.cur = h; this.T = 6.5; UI.set('hintt', h[2]); UI.set('hintd', h[3]()); UI.show('hint', true); snd.tone(880, .08, .07, 'triangle'); }
 };
