@@ -28,19 +28,39 @@ const OPT = Object.assign({ hi: true, sound: true, music: true, sens: 1 }, store
 const inp = { x: 0, y: 0, run: false, space: false, fire: false, aim: false, dx: 0, dy: 0, keys: {}, hits: {}, wheel: 0, lookT: 0, tx: 0, ty: 0, tGas: false, tBrake: false, tHand: false, tFire: false };
 const hit = k => { if (inp.hits[k]) { inp.hits[k] = false; return true; } return false; };
 const GAMEKEYS = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab']);
-/* свои клавиши: KB.m переводит нажатую клавишу в ту, которую ждёт игра */
-const KB = { m: {}, c(e) { const k = e.code; return k in this.m ? this.m[k] : k; } };
+/* KB помнит каждую нажатую клавишу отдельно, поэтому сочетания не мешают друг другу.
+   m: свои клавиши (нажатая в ту, которую ждёт игра), d: что сейчас зажато, q: порядок нажатий */
+const KB = {
+  m: {}, d: {}, q: {}, n: 0, tap: -1,
+  c(e) { const k = e.code; return k in this.m ? this.m[k] : k; },
+  down(e) { const c = this.c(e); if (!c) return; if (!e.repeat) { inp.hits[c] = true; this.q[c] = ++this.n; } this.d[e.code] = c; inp.keys[c] = true; },
+  up(code) { const c = this.d[code]; if (!c) return; delete this.d[code]; inp.keys[c] = Object.values(this.d).includes(c); },
+  // отпускание Shift Windows иногда не присылает: сверяемся с самим событием
+  mods(e) { if (!e.shiftKey) { this.up('ShiftLeft'); this.up('ShiftRight'); } if (!e.ctrlKey) { this.up('ControlLeft'); this.up('ControlRight'); } },
+  // зажаты обе стороны сразу: слушаемся той, что нажата последней
+  axis(P, N) { const k = inp.keys, f = L => L.reduce((a, c) => k[c] ? Math.max(a, this.q[c] || 0) : a, -1), a = f(P), b = f(N); return a === b ? 0 : a > b ? 1 : -1; },
+  // Shift нажат позже приседания: пора встать и бежать
+  stand() { const q = this.q, m = (...L) => Math.max(...L.map(c => q[c] || 0)); return m('ShiftLeft', 'ShiftRight') > m('KeyC', 'ControlLeft'); },
+  clear() { this.d = {}; inp.keys = {}; inp.fire = inp.aim = false; this.tap = -1; },
+  // нажатия, сделанные в окне или за рулём, не должны срабатывать потом
+  drop(L) { if (!L) { inp.hits = {}; this.tap = -1; return; } for (const c in inp.hits) if (L.test(c)) inp.hits[c] = false; }
+};
+const playing = () => typeof G !== 'undefined' && G.on && !G.menu && !G.map;
 addEventListener('keydown', e => {
-  if (GAMEKEYS.has(e.code) && !/BUTTON|INPUT/.test(document.activeElement?.tagName || '')) e.preventDefault();
-  const c = KB.c(e); if (!c) return; if (!e.repeat) inp.hits[c] = true;
-  inp.keys[c] = true;
+  const on = playing(), el = document.activeElement, tag = el?.tagName || '';
+  // Alt уводит фокус в меню браузера, Ctrl с буквой вызывает его команды: в игре им не место
+  if (on ? GAMEKEYS.has(e.code) || e.ctrlKey || e.altKey || /^(Alt|F10)/.test(e.code) : GAMEKEYS.has(e.code) && !/BUTTON|INPUT/.test(tag)) e.preventDefault();
+  if (on && tag === 'BUTTON') el.blur();
+  if (!/^(Shift|Control)/.test(e.code)) KB.mods(e); KB.down(e);
 });
-addEventListener('keyup', e => { const c = KB.c(e); if (c) inp.keys[c] = false; });
-addEventListener('blur', () => { inp.keys = {}; inp.fire = inp.aim = false; });
+addEventListener('keyup', e => { if (e.code === 'AltLeft' && playing()) e.preventDefault(); KB.up(e.code); });
+addEventListener('blur', () => KB.clear());
+// Ctrl+W страница отменить не может, но может переспросить
+addEventListener('beforeunload', e => { if (playing() && (inp.keys.ControlLeft || inp.keys.ControlRight)) { e.preventDefault(); e.returnValue = ''; } });
 function pollInput() {
-  const k = inp.keys, on = c => k[c] ? 1 : 0;
-  inp.x = clamp((on('KeyD') || on('ArrowRight')) - (on('KeyA') || on('ArrowLeft')) + inp.tx, -1, 1);
-  inp.y = clamp((on('KeyW') || on('ArrowUp')) - (on('KeyS') || on('ArrowDown')) + inp.ty, -1, 1);
+  const k = inp.keys;
+  inp.x = clamp(KB.axis(['KeyD', 'ArrowRight'], ['KeyA', 'ArrowLeft']) + inp.tx, -1, 1);
+  inp.y = clamp(KB.axis(['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown']) + inp.ty, -1, 1);
   inp.run = !!(k.ShiftLeft || k.ShiftRight) || Math.hypot(inp.tx, inp.ty) > .85;
   inp.space = !!k.Space || inp.tHand;
 }
