@@ -55,7 +55,7 @@ const LENS = {
   free() { if (this.R) { for (const r of this.R) { r.depthTexture?.dispose(); r.dispose(); } this.R = null; } },
   size(w, h, lv) {
     if (this.R && this.w === w && this.h === h && this.l === lv) return; this.free(); this.w = w; this.h = h; this.l = lv; const L = THREE.LinearFilter, o = { minFilter: L, magFilter: L, depthBuffer: false, stencilBuffer: false, type: THREE.HalfFloatType }, rt = k => new THREE.WebGLRenderTarget(Math.max(2, w / k | 0), Math.max(2, h / k | 0), o);
-    const m = this.main = new THREE.WebGLMultisampleRenderTarget(w, h, { minFilter: L, magFilter: L, stencilBuffer: false, type: THREE.HalfFloatType }); m.samples = Math.min(TOUCH ? 2 : 4, renderer.capabilities.maxSamples || 4); const d = m.depthTexture = new THREE.DepthTexture(w, h); d.type = THREE.UnsignedIntType; this.B = [2, 4, 8, 16, 32].map(rt); this.A = [rt(2), rt(2)]; this.Su = [rt(2), rt(2)]; this.Lt = rt(2); this.Rf = [rt(2), rt(2)]; this.Y = rt(4); this.R = [m, ...this.B, ...this.A, ...this.Su, this.Lt, ...this.Rf, this.Y];
+    const m = this.main = new THREE.WebGLMultisampleRenderTarget(w, h, { minFilter: L, magFilter: L, stencilBuffer: false, type: THREE.HalfFloatType }); m.samples = Math.min(TOUCH || PACE.weak ? 2 : 4, renderer.capabilities.maxSamples || 4); const d = m.depthTexture = new THREE.DepthTexture(w, h); d.type = THREE.UnsignedIntType; this.B = [2, 4, 8, 16, 32].map(rt); this.A = [rt(2), rt(2)]; this.Su = [rt(2), rt(2)]; this.Lt = rt(2); this.Rf = [rt(2), rt(2)]; this.Y = rt(4); this.R = [m, ...this.B, ...this.A, ...this.Su, this.Lt, ...this.Rf, this.Y];
   },
   pass(m, to) { this.q.material = m; renderer.setRenderTarget(to || null); renderer.render(this.s, this.c); },
   // ближайшие источники: фонари, вывески, фары
