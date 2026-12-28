@@ -45,3 +45,8 @@ const BUMP = {
     m0.call(this, dt, dx, dz, speed); if (this.bpg > G.time) return; if (!BUMP.push(this, dt, dx, dz, speed)) { this.bpq = 0; return; } pushOut(this, .34, 1.7, .4);
     if (this !== player && speed > .3) { this.bpq = (this.bpq || 0) + dt; if (this.bpq > 2.2 && !(this.bpf > G.time)) { this.bps = -this.bps; this.bpf = G.time + 3; } if (this.bpq > 7) { this.bpq = 0; this.bpg = G.time + 1.5; } }
   }; }
+/* Подсказка у машины: E сажает за руль и высаживает, если рядом нет другого дела; иначе посадка на Q. G работает как раньше */
+{ const f0 = findAct; findAct = () => { // eslint-disable-line no-func-assign
+  const p = player, a = f0(); if (p.dead || p.busted || G.act) return a; if (p.car) return a || (!TOUCH && Math.abs(p.car.v) < 1.5 ? { t: 'Выйти из машины', s: '', f: () => leaveCar() } : null);
+  if (G.carry || a && a.alt) return a; const c = nearCar(); if (!c || Math.abs(c.v) > 2) return a; const mine = c.own || c.own2 || c.rent || c.was, b = { t: mine ? 'Сесть за руль' : 'Угнать машину', s: c.rent ? 'Прокатная' : c.drv ? 'Внутри водитель' : '', f: () => enterCar(), o: c }; if (a) { a.alt = b; return a; } return b;
+}; }
