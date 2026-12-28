@@ -125,7 +125,7 @@ function rentCar() { if (G.rent && !G.rent.gone && !G.rent.trunk.length) { if (G
 const ORIG = {
   tick(dt) {
     RIG.tick(dt); TERR.tick(dt); const A = G.atm; if (G.want && G.crim && !(G.immune > G.time)) { G.last = { x: player.x, z: player.z }; if (G.heat) G.lastT = G.time; else if (!(G.eta > 0) && !(G.need > 0)) { G.heat = 1; G.need = 1; G.lastT = G.time; } }
-    if (A) { if (A.st && A.ot > 0 && (A.ot -= dt) <= 0) { snd.fanfare(); toast('Банкомат открылся. Забирай', 'good'); } if ((A.t -= dt) <= 0) { G.atm = null; toast('Банкомат снова работает'); } } else if (player.z > -150 && G.role !== 'cop' && S.st.trips > 0 && (G.atmT = (G.atmT ?? rnd(50, 110)) - dt) < 0) { G.atmT = rnd(200, 320); G.atm = { a: pick(W.atms), t: 110 }; big('Сбой банкомата', 'Жёлтая точка на карте. Нужна наводка хакера'); feed('город', 'сбоит банкомат'); }
+    if (A) { if (A.st && A.ot > 0 && (A.ot -= dt) <= 0) { snd.fanfare(); toast('Банкомат открылся. Забирай', 'good'); } if ((A.t -= dt) <= 0) { G.atm = null; toast('Банкомат снова работает'); } } else if (player.z > -280 && G.role !== 'cop' && S.st.trips > 0 && (G.atmT = (G.atmT ?? rnd(50, 110)) - dt) < 0) { G.atmT = rnd(200, 320); G.atm = { a: pick(W.atms), t: 110 }; big('Сбой банкомата', 'Жёлтая точка на карте. Нужна наводка хакера'); feed('город', 'сбоит банкомат'); }
     if (G.jl && player.z < -440) { UI.show('mark', !G.jl.d); }
   },
   leave() { fade(() => { place(2.9, -300, Math.PI); cityOut(); }); },

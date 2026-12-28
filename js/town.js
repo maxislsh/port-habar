@@ -1,27 +1,31 @@
 'use strict';
-/* План города: три острова на одной главной дороге, как в ROB RUN.
-   Запад: пляж, отели и холмы с виллами. Середина: участок, больница, галерея. Восток: деловой центр.
+/* План города: три острова, как в ROB RUN. Главная дорога идёт через все три,
+   северный мост ведёт с западного сразу в деловой центр. Места заведений повторяют их места на карте оригинала.
+   Запад: на севере холмы с виллами, ниже пруд с отелем, магазины, пляж. Середина: участок, больница, галерея. Восток: деловой центр, банк на севере.
    Ось x на восток, z на юг. Дорога 0, тротуары и полы .14. Посёлок стоит отдельно, туда ведут выезды на концах дороги */
-const RW = 6, CURB = .14, PROM = 14, MAIN = { z: 140, x0: -446, x1: 440, w: 20 };
+const RW = 6, CURB = .14, PROM = 14, MAIN = { z: 140, x0: -446, x1: 440, w: 20 }, NORTH = { z: -144, w: 12 };
 const HUB = { x0: -100, x1: 100, z0: -428, z1: -292 };
-const ISLES = [{ id: 'west', x0: -386, x1: -176, z0: -158, z1: 400 }, { id: 'mid', x0: -100, x1: 72, z0: 48, z1: 370 }, { id: 'east', x0: 148, x1: 380, z0: -86, z1: 356 }];
-const CITY = { x0: -386, x1: 380, z0: -158, z1: 400 }, PIER = { x0: -295, x1: -267, z0: 400, z1: 474 };
+const ISLES = [{ id: 'west', x0: -386, x1: -176, z0: -252, z1: 304 }, { id: 'mid', x0: -100, x1: 72, z0: -47, z1: 274 }, { id: 'east', x0: 148, x1: 380, z0: -263, z1: 260 }];
+const CITY = { x0: -386, x1: 380, z0: -263, z1: 304 }, PIER = { x0: -295, x1: -267, z0: 304, z1: 378 };
 const EXITS = [{ n: 'Западный выезд', x: -426, z: 140, at: [-398, 145, Math.PI / 2] }, { n: 'Восточный выезд', x: 420, z: 140, at: [392, 135, -Math.PI / 2] }];
 const nearExit = p => dist2(EXITS[0], p) < dist2(EXITS[1], p) ? EXITS[0] : EXITS[1];
 /* улицы: v вдоль z, h вдоль x */
 const ROADS = [
-  ...[-366, -281, -196].map(x => ({ v: 1, k: x, a: -50, b: 334 })), ...[-50, 45, 240, 334].map(z => ({ k: z, a: -366, b: -196 })),
-  ...[-80, 52].map(x => ({ v: 1, k: x, a: 140, b: 240 })), { k: 240, a: -80, b: 52 },
-  ...[168, 272, 360].map(x => ({ v: 1, k: x, a: -66, b: 336 })), ...[-66, 45, 240, 336].map(z => ({ k: z, a: 168, b: 360 })),
+  ...[-366, -281, -196].map(x => ({ v: 1, k: x, a: -144, b: 238 })), ...[-49, 41, 238].map(z => ({ k: z, a: -366, b: -196 })),
+  ...[-80, 52].map(x => ({ v: 1, k: x, a: 41, b: 140 })), { k: 41, a: -80, b: 52 },
+  ...[168, 272, 360].map(x => ({ v: 1, k: x, a: -144, b: 240 })), ...[-49, 41, 240].map(z => ({ k: z, a: 168, b: 360 })),
+  { k: NORTH.z, a: -366, b: 360 },
   { k: MAIN.z, a: MAIN.x0, b: MAIN.x1, main: 1 }
 ].map(r => Object.assign(r, { w: r.main ? MAIN.w : RW * 2 }));
 const onRoad = (x, z, m = 0) => ROADS.some(r => { const [t, o] = r.v ? [z, x] : [x, z]; return Math.abs(o - r.k) < r.w / 2 + m && t > r.a - r.w / 2 - m && t < r.b + r.w / 2 + m; });
 /* кварталы: g = в середине газон */
 const BLKS = [
-  [-372, -190, -144, -56, 1], [-360, -287, -44, 39, 1], [-275, -202, -44, 39, 1], [-360, -287, 51, 130, 1], [-275, -202, 51, 130, 1], [-360, -287, 150, 234], [-275, -202, 150, 234], [-360, -287, 246, 328, 1], [-275, -202, 246, 328, 1], [-372, -190, 340, 386, 1],
-  [-86, 58, 62, 130, 1], [-74, 46, 150, 234, 1], [-86, 58, 246, 356, 1],
-  [174, 266, -60, 39], [278, 354, -60, 39], [174, 266, 51, 130], [278, 354, 51, 130], [174, 266, 150, 234], [278, 354, 150, 234], [174, 266, 246, 330], [278, 354, 246, 330, 1]
+  [-372, -190, -238, -150, 1], [-360, -287, -138, -55, 1], [-275, -202, -138, -55, 1], [-360, -287, -43, 35, 1], [-275, -202, -43, 35, 1], [-360, -287, 47, 130], [-275, -202, 47, 130], [-360, -287, 150, 232, 1], [-275, -202, 150, 232, 1], [-372, -190, 244, 290, 1],
+  [-86, 58, -33, 35, 1], [-74, 46, 47, 130, 1], [-86, 58, 150, 260, 1],
+  [174, 266, -249, -150], [278, 354, -249, -150], [174, 266, -138, -55], [278, 354, -138, -55], [174, 266, -43, 35], [278, 354, -43, 35], [174, 266, 47, 130], [278, 354, 47, 130], [174, 266, 150, 234], [278, 354, 150, 234, 1]
 ].map(([x0, x1, z0, z1, g]) => ({ x0, x1, z0, z1, g, x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0 }));
+// пешие проходы у площади банка: машин севернее моста нет
+const WALKS = [[162, 174, -249, -150], [266, 278, -249, -150], [354, 366, -249, -150]], POND = { x: -324, z: -97, rx: 25, rz: 16 };
 const rectD = (b, x, z) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.z0 - z, 0, z - b.z1));
 const blkAt = (x, z) => BLKS.reduce((a, b) => { const d = rectD(b, x, z); return d < a[1] ? [b, d] : a; }, [BLKS[0], 1e9])[0];
 const isleOf = (x, z) => ISLES.find(b => rectD(b, x, z) <= 0);
@@ -30,27 +34,30 @@ const inTown = (x, z) => [clamp(x, CITY.x0 + 8, CITY.x1 - 8), clamp(z, CITY.z0 +
 function kerb(b, o, step, off, f) { for (const [s, l, h] of [[0, b.w, 0], [1, b.d, Math.PI / 2], [2, b.w, Math.PI], [3, b.d, -Math.PI / 2]]) { const n = Math.max(1, Math.round((l - 8) / step)); for (let i = 0; i < n; i++) { const t = ((i + .5) / n - .5) * (l - 8) + off, [x, z] = [[b.x + t, b.z1 - o], [b.x1 - o, b.z + t], [b.x + t, b.z0 + o], [b.x0 + o, b.z + t]][s]; if (onRoad(x + Math.sin(h) * 4, z + Math.cos(h) * 4)) f(x, z, h, i, s); } } }
 /* места заведений: [x, z, поворот]. 0 лицом на юг, 1 на восток, 2 на север, 3 на запад */
 const SPOT = {
-  vil1: [-342, -106, 0], vil2: [-281, -106, 0], vil3: [-220, -106, 0], hot: [-324, 86, 0], gas2: [-252, 92, 0], gem2: [-342, 168, 2], s24: [-308, 168, 2], gun: [-256, 168, 2], apt: [-220, 168, 2], tool2: [-256, 216, 0], volt2: [-220, 216, 0], club: [-338, 272, 2], hot2: [-304, 268, 2], cafe2: [-281, 459, 2],
-  conv3: [28, 108, 0], pol: [-48, 182, 2], mus: [-14, 296, 2],
-  bank: [220, -6, 0], prod: [296, 18, 0], volt: [196, 112, 0], tool1: [296, 112, 0], gas: [198, 184, 2], cafe1: [196, 216, 0], gem: [244, 168, 2], phar2: [244, 216, 0], conv4: [296, 168, 2], gun2: [246, 266, 2], dock: [200, 304, 1]
+  vil1: [-342, -200, 0], vil2: [-281, -200, 0], vil3: [-220, -200, 0], hot: [-324, 0, 2], gas2: [-252, -2, 0], gem2: [-342, 65, 2], s24: [-308, 65, 2], gun: [-256, 65, 2], apt: [-220, 65, 2], tool2: [-256, 112, 0], volt2: [-220, 112, 0], club: [-338, 176, 2], hot2: [-304, 172, 2], cafe2: [-281, 363, 2],
+  conv3: [28, 13, 0], pol: [-48, 98, 0], mus: [-14, 200, 2],
+  bank: [220, -195, 0], volt: [196, -75, 0], prod: [296, -75, 0], gas: [198, 81, 2], cafe1: [196, 112, 0], gem: [244, 65, 2], phar2: [244, 112, 0], conv4: [296, 65, 2], gun2: [246, 170, 2], tool1: [296, 170, 2], dock: [200, 208, 1]
 };
 /* обычные дома: [x, z, ширина, глубина, этажи, фасад, первый этаж с лавками] */
 const HOMES = [
-  [-338, -20, 18, 15, 3, 'f0'], [-306, 20, 18, 15, 3, 'f2'], [-254, -20, 20, 16, 4, 'f0'], [-222, 16, 18, 16, 4, 'f2'], [-218, 72, 18, 18, 5, 'f0', 1], [-342, 218, 22, 16, 5, 'f0', 1], [-306, 218, 20, 16, 4, 'f2', 1], [-254, 270, 20, 18, 7, 'f0', 1], [-220, 304, 20, 18, 6, 'f2', 1],
-  [36, 326, 18, 16, 4, 'f0'], [-66, 336, 16, 16, 4, 'f2'],
-  [190, -42, 20, 20, 14, 'f1', 1], [250, -42, 20, 20, 18, 'f1', 1], [334, 14, 20, 20, 16, 'f1', 1], [332, -38, 26, 20, 6, 'site'], [296, -40, 20, 18, 5, 'f0', 1], [244, 104, 22, 22, 20, 'f1', 1], [196, 70, 20, 16, 8, 'f2', 1], [334, 106, 20, 22, 13, 'f1', 1], [334, 68, 20, 16, 5, 'f0', 1],
-  [334, 174, 20, 22, 17, 'f1', 1], [334, 216, 20, 16, 5, 'f2', 1], [196, 262, 22, 16, 5, 'f0', 1], [298, 266, 22, 18, 10, 'f1', 1], [336, 270, 18, 18, 7, 'f2', 1], [336, 308, 18, 18, 5, 'f0', 1]
+  [-254, -114, 20, 16, 4, 'f0'], [-222, -78, 18, 16, 4, 'f2'], [-218, -22, 18, 18, 5, 'f0', 1], [-342, 114, 22, 16, 5, 'f0', 1], [-306, 114, 20, 16, 4, 'f2', 1], [-254, 174, 20, 18, 7, 'f0', 1], [-220, 208, 20, 18, 6, 'f2', 1],
+  [36, 230, 18, 16, 4, 'f0'], [-66, 240, 16, 16, 4, 'f2'],
+  [190, -231, 20, 20, 14, 'f1', 1], [250, -231, 20, 20, 18, 'f1', 1], [334, -175, 20, 20, 16, 'f1', 1], [332, -227, 26, 20, 6, 'site'], [296, -229, 20, 18, 5, 'f0', 1], [298, -168, 20, 16, 5, 'f2', 1], [244, -83, 22, 22, 20, 'f1', 1], [196, -117, 20, 16, 8, 'f2', 1], [334, -81, 20, 22, 13, 'f1', 1], [334, -119, 20, 16, 5, 'f0', 1],
+  [194, -22, 20, 20, 15, 'f1', 1], [244, 14, 22, 18, 7, 'f2', 1], [298, -22, 22, 18, 10, 'f1', 1], [334, 14, 18, 18, 6, 'f0', 1],
+  [334, 71, 20, 22, 17, 'f1', 1], [334, 113, 20, 16, 5, 'f2', 1], [196, 166, 22, 16, 5, 'f0', 1], [336, 174, 18, 18, 7, 'f2', 1], [336, 212, 18, 18, 5, 'f0', 1]
 ];
 /* стоянки: [x0, x1, z0, z1] */
-const LOTS = [[-264, -240, 6, 32], [-352, -298, 184, 204], [-264, -212, 182, 202], [-264, -240, 292, 322], [6, 50, 68, 92], [-66, -30, 204, 228], [4, 36, 204, 228], [178, 200, 6, 34], [240, 262, 6, 34], [284, 320, -20, 2], [224, 262, 58, 84], [284, 318, 60, 88], [226, 262, 182, 202], [284, 318, 186, 226]], STALL = [];
-const FENCES = [['f0', 'fence', -183, 8, -Math.PI / 2], ['f1', 'fence', 155, 92, Math.PI / 2], ['f2', 'fence', -322, 393, Math.PI], ['f3', 'fence', 232, 349, Math.PI], ['m0', 'smug', 373, -20, -Math.PI / 2], ['m1', 'smug', -93, 200, Math.PI / 2]];
+const LOTS = [[-264, -240, -88, -62], [-352, -298, 81, 100], [-264, -212, 79, 98], [-264, -240, 196, 226], [6, 50, -27, -3], [-66, -30, 52, 76], [4, 36, 52, 76], [178, 200, -183, -155], [240, 262, -183, -155], [284, 320, -209, -187], [224, 262, -129, -103], [284, 318, -127, -99], [180, 206, 2, 30], [284, 314, 2, 30], [226, 262, 79, 98], [284, 318, 83, 123]], STALL = [];
+const FENCES = [['f0', 'fence', -183, -176, -Math.PI / 2], ['f1', 'fence', 155, -20, Math.PI / 2], ['f2', 'fence', -322, 297, Math.PI], ['f3', 'fence', 232, 253, Math.PI], ['m0', 'smug', 373, -90, -Math.PI / 2], ['m1', 'smug', -93, 104, Math.PI / 2]];
 
 /* ---------- берег: контур острова; k сжимает пляж там, где напротив другой остров ---------- */
 const shoreK = (I, x, z) => clamp(Math.min(...ISLES.filter(q => q !== I).map(q => rectD(q, x, z))) / 320, .18, 1);
 const beachAt = (I, s, t, d) => { const [x, z, nx, nz] = [[t, I.z1, 0, 1], [I.x0, t, -1, 0], [I.x1, t, 1, 0], [t, I.z0, 0, -1]][s], k = shoreK(I, x, z); return [x + nx * d * k, z + nz * d * k, k]; };
 const beachL = (I, s) => s % 3 ? [I.z0, I.z1] : [I.x0, I.x1];
+// дороги, что выходят на берег: x берега -> [ось, половина ширины]
+const gates = x => [[MAIN.z, 11.8], ...(x === ISLES[0].x1 || x === ISLES[2].x0 ? [[NORTH.z, 7.8]] : [])];
 // чисто ли на песке: не под мостом и не под пирсом
-const beachOk = (s, x, z) => (s % 3 === 0 || Math.abs(z - MAIN.z) > 18) && !(x > PIER.x0 - 5 && x < PIER.x1 + 5 && z > PIER.z0 - 4 && z < PIER.z1 + 5);
+const beachOk = (s, x, z) => (s % 3 === 0 || Math.abs(z - MAIN.z) > 18 && !(Math.abs(z - NORTH.z) < 14 && x > -200 && x < 170)) && !(x > PIER.x0 - 5 && x < PIER.x1 + 5 && z > PIER.z0 - 4 && z < PIER.z1 + 5);
 function islePath(I) {
   const { x0, x1, z0, z1 } = I, P = [], N = 9, go = (ax, az, bx, bz, nx, nz) => { const n = Math.round(Math.hypot(bx - ax, bz - az) / 9.5); for (let i = 0; i <= n; i++) P.push([lerp(ax, bx, i / n), lerp(az, bz, i / n), nx, nz]); }, turn = (x, z, a) => { for (let i = 1; i < N; i++) { const t = a + i / N * Math.PI / 2; P.push([x, z, Math.cos(t), Math.sin(t)]); } };
   go(x0, z0, x1, z0, 0, -1); turn(x1, z0, -Math.PI / 2); go(x1, z0, x1, z1, 1, 0); turn(x1, z1, 0); go(x1, z1, x0, z1, 0, 1); turn(x0, z1, Math.PI / 2); go(x0, z1, x0, z0, -1, 0); turn(x0, z0, Math.PI); P.push(P[0]); return P.map(p => [...p, shoreK(I, p[0], p[1])]);
@@ -73,15 +80,16 @@ const TOWN = {
   rail(x, z, w, d) { box(x, CURB, z, w, .36, d, '#f1e8d8', 'wall', 3); const l = Math.max(w, d), u = w > d; box(x, CURB + .36, z, u ? w : .03, .5, u ? .03 : d, '#ffffff', 'rail'); for (let q = -l / 2; q <= l / 2; q += 2.5) box(x + (u ? q : 0), CURB + .36, z + (u ? 0 : q), .12, .54, .12, '#fbf7ee', 'wall'); box(x, CURB + .9, z, w + (w < 1 ? .15 : 0), .12, d + (d < 1 ? .15 : 0), '#b9ae98', 'wall', 3); solid(x, 0, z, w, 6, d, { see: 1 }); },
   // парапет по сегментам: gap = проём под мост или пирс
   rails(I) {
-    const cut = (a, b, g) => { const L = g ? [[a, g[0]], [g[1], b]] : [[a, b]], R = []; for (const [p, q] of L) { const n = Math.ceil((q - p) / 60); for (let i = 0; i < n; i++) R.push([lerp(p, q, i / n), lerp(p, q, (i + 1) / n)]); } return R; }, br = [MAIN.z - 11.8, MAIN.z + 11.8];
-    for (const x of [I.x0, I.x1]) { for (const [a, b] of cut(I.z0, I.z1, br)) { this.rail(x, (a + b) / 2, .5, b - a); box(x, -5, (a + b) / 2, .4, 5.1, b - a, '#8f8878', 'brick', 3); } box(x, -5, MAIN.z, .4, 4.4, 24, '#8f8878', 'brick', 3); }
-    for (const z of [I.z0, I.z1]) for (const [a, b] of cut(I.x0, I.x1, I.id === 'west' && z === I.z1 ? [PIER.x0, PIER.x1] : null)) { this.rail((a + b) / 2, z, b - a, .5); box((a + b) / 2, -5, z, b - a, 5.1, .4, '#8f8878', 'brick', 3); }
+    const cut = (a, b, g) => { const L = [], R = []; for (const [p, q] of g || []) { L.push([a, p]); a = q; } L.push([a, b]); for (const [p, q] of L) { const n = Math.ceil((q - p) / 60); for (let i = 0; i < n; i++) R.push([lerp(p, q, i / n), lerp(p, q, (i + 1) / n)]); } return R; };
+    for (const x of [I.x0, I.x1]) { const G = gates(x).map(([z, h]) => [z - h, z + h]).sort((p, q) => p[0] - q[0]); for (const [a, b] of cut(I.z0, I.z1, G)) { this.rail(x, (a + b) / 2, .5, b - a); box(x, -5, (a + b) / 2, .4, 5.1, b - a, '#8f8878', 'brick', 3); } for (const [p, q] of G) box(x, -5, (p + q) / 2, .4, 4.4, q - p + .4, '#8f8878', 'brick', 3); }
+    for (const z of [I.z0, I.z1]) for (const [a, b] of cut(I.x0, I.x1, I.id === 'west' && z === I.z1 ? [[PIER.x0, PIER.x1]] : null)) { this.rail((a + b) / 2, z, b - a, .5); box((a + b) / 2, -5, z, b - a, 5.1, .4, '#8f8878', 'brick', 3); }
   },
   ground() {
     for (const I of ISLES) {
-      const { x0, x1, z0, z1 } = I, c = '#c4b9a4', P = PROM, m0 = MAIN.z - 10, m1 = MAIN.z + 10; this.slab(x0, x1, z0, z1, -.5, .5, '#5d6163', 'road', 6, 'xXYzZ');
-      this.pad(x0, x1, z0, z0 + P, c); this.pad(x0, x1, z1 - P, z1, c); for (const [a, b] of [[x0, x0 + P], [x1 - P, x1]]) { this.pad(a, b, z0 + P, m0, c); this.pad(a, b, m1, z1 - P, c); } this.rails(I);
+      const { x0, x1, z0, z1 } = I, c = '#c4b9a4', P = PROM; this.slab(x0, x1, z0, z1, -.5, .5, '#5d6163', 'road', 6, 'xXYzZ');
+      this.pad(x0, x1, z0, z0 + P, c); this.pad(x0, x1, z1 - P, z1, c); for (const [a, b, e] of [[x0, x0 + P, x0], [x1 - P, x1, x1]]) { let t = z0 + P; for (const [z, h] of gates(e).sort((p, q) => p[0] - q[0])) { this.pad(a, b, t, z - h + 1.8, c); t = z + h - 1.8; } this.pad(a, b, t, z1 - P, c); } this.rails(I);
     }
+    for (const q of WALKS) this.pad(...q, '#c4b9a4');
     for (const b of BLKS) { this.pad(b.x0, b.x1, b.z0, b.z1, '#b9b4a8'); this.slab(b.x0 + 3, b.x1 - 3, b.z0 + 3, b.z1 - 3, CURB, .02, b.g ? '#6f9a4f' : '#8d8a82', b.g ? 'lawn' : 'road', 4, 'xXYzZ'); }
   },
   marks() { // разметка, переходы, пальмы на разделительной полосе
@@ -96,7 +104,7 @@ const TOWN = {
   street() { // фонари, урны, гидранты, светофоры
     for (const b of BLKS) { let k = 0; kerb(b, .8, 26, 0, (x, z, h) => { if (W.venues.some(v => Math.abs(Math.sin(h)) < .5 && Math.abs(v.x - x) < 4 && v.s.rot === (h ? 2 : 0) && blkAt(v.x, v.z) === b)) x += 9; this.lamp(x, z, h); if (k++ % 2) { const [X, Z] = [x + Math.cos(h) * 3, z - Math.sin(h) * 3]; prop('bin', X, Z); } }); if (onRoad(b.x0 + 9, b.z0 - 4)) prop('hyd', b.x0 + 9, b.z0 + 1.4); for (const [x, z, h] of [[b.x1 - 1, b.z1 - 1, Math.PI], [b.x0 + 1, b.z0 + 1, 0]]) if (onRoad(x + (h ? 5 : -5), z) && onRoad(x, z + (h ? 5 : -5))) { prop('light', x, z, h); solid(x, 0, z, .2, 3, .2, { see: 1 }); } }
     // набережные: пальмы, скамейки лицом к морю, фонари
-    for (const I of ISLES) for (let s = 0; s < 4; s++) { const [a, b] = beachL(I, s), n = Math.round((b - a - 20) / 13); for (let i = 0; i < n; i++) { const t = lerp(a + 10, b - 10, (i + .5) / n), [x, z] = [[t, I.z1 - 5], [I.x0 + 5, t], [I.x1 - 5, t], [t, I.z0 + 5]][s]; if (s % 3 && Math.abs(z - MAIN.z) < 16 || s === 0 && x > PIER.x0 - 3 && x < PIER.x1 + 3 && I.id === 'west' || FENCES.some(f => Math.hypot(f[2] - x, f[3] - z) < 7)) continue; if (i % 2) tree(i % 3 ? 'pine' : 'tree', x, z); else prop('bench', x, z, [0, -Math.PI / 2, Math.PI / 2, Math.PI][s]); if (i % 4 === 1) { const h = [Math.PI, Math.PI / 2, -Math.PI / 2, 0][s]; this.lamp(x + (s % 3 ? 0 : 5), z + (s % 3 ? 5 : 0), h); } } }
+    for (const I of ISLES) for (let s = 0; s < 4; s++) { const [a, b] = beachL(I, s), n = Math.round((b - a - 20) / 13); for (let i = 0; i < n; i++) { const t = lerp(a + 10, b - 10, (i + .5) / n), [x, z] = [[t, I.z1 - 5], [I.x0 + 5, t], [I.x1 - 5, t], [t, I.z0 + 5]][s]; if (s % 3 && gates(s === 1 ? I.x0 : I.x1).some(([k, h]) => Math.abs(z - k) < h + 5) || s === 0 && x > PIER.x0 - 3 && x < PIER.x1 + 3 && I.id === 'west' || FENCES.some(f => Math.hypot(f[2] - x, f[3] - z) < 7)) continue; if (i % 2) tree(i % 3 ? 'pine' : 'tree', x, z); else prop('bench', x, z, [0, -Math.PI / 2, Math.PI / 2, Math.PI][s]); if (i % 4 === 1) { const h = [Math.PI, Math.PI / 2, -Math.PI / 2, 0][s]; this.lamp(x + (s % 3 ? 0 : 5), z + (s % 3 ? 5 : 0), h); } } }
   },
   fountain(x, z) {
     geoAt(cyl(5, 5.2, .6, 32), mx(x, CURB + .3, z), '#d8cfbc', 'wall'); geoAt(cyl(4.6, 4.6, .06, 32), mx(x, CURB + .62, z), '#4fa8b4', 'metal'); geoAt(cyl(.5, .9, 2.4, 16), mx(x, CURB + 1.4, z), '#b9ae98', 'wall'); geoAt(mergeGeo([{ g: new THREE.TorusGeometry(.9, .16, 10, 26), c: col('#c98a3a') }, { g: cyl(.12, .12, 3), c: col('#c98a3a'), m: mx(0, -.6, 0) }, { g: bx3(1.8, .2, .2), c: col('#c98a3a'), m: mx(0, .3, 0) }, { g: new THREE.TorusGeometry(1.2, .16, 8, 20, Math.PI), c: col('#c98a3a'), m: mx(0, -.9, 0, 0, 0, Math.PI) }]), mx(x, CURB + 4.6, z), null, 'metal'); solid(x, CURB, z, 8, 1, 8, { see: 1 });
@@ -109,37 +117,40 @@ const TOWN = {
     // дорожка от каждого входа к тротуару
     for (const v of W.venues) { if (/^vil/.test(v.id)) continue; const b = blkAt(v.fx, v.fz), s = v.s; if (rectD(b, v.x, v.z) > 0) continue; const [ox, oz] = s.p(0, -1), e = s.rot === 0 ? b.z1 - 3 - oz : s.rot === 2 ? oz - b.z0 - 3 : s.rot === 1 ? b.x1 - 3 - ox : ox - b.x0 - 3; if (e < 1) continue; const [cx, cz] = s.p(0, -1 - e / 2), [a, d] = s.dim(Math.min(s.w, 13), e + 1); v.id.startsWith('gas') || v.id === 'dock' || this.path(cx - a / 2, cx + a / 2, cz - d / 2, cz + d / 2); }
     // виллы: общий проезд
-    this.tar(-369, -193, -80, -68); this.tar(-287, -275, -68, -56); for (const x of [-342, -281, -220]) this.tar(x - 3.4, x + 3.4, -84, -80);
-    this.court(-332, 18, 24, 11, '#c9704a'); box(-332, CURB, 18, .06, 1, 11.6, '#fbf7ee', 'rail'); solid(-332, CURB, 18, .1, 1, 11, { see: 1 }); this.court(302, 307, 26, 15, '#3f6fa8'); for (const s of [-1, 1]) { const X = 302 + s * 13.6; box(X, CURB, 307, .16, 3.2, .16, '#3a4447', 'metal'); box(X - s * .5, CURB + 2.6, 307, .06, 1.1, 1.8, '#fbf7ee', 'plain'); geoAt(new THREE.TorusGeometry(.23, .02, 6, 18), mx(X - s * .8, CURB + 2.95, 307, Math.PI / 2), '#e8552c'); solid(X, 0, 307, .2, 3, .2, { see: 1 }); }
+    this.tar(-369, -193, -174, -162); this.tar(-287, -275, -162, -150); for (const x of [-342, -281, -220]) this.tar(x - 3.4, x + 3.4, -178, -174);
+    this.court(-222, -116, 24, 11, '#c9704a'); box(-222, CURB, -116, .06, 1, 11.6, '#fbf7ee', 'rail'); solid(-222, CURB, -116, .1, 1, 11, { see: 1 });
+    // пруд, который огибает дорога к северному мосту: песок, вода, мостки, пальмы кругом
+    { const { x, z } = POND, e = (r, y, c, m) => geoAt(cyl(r, r, .1, 48).scale(1.55, 1, 1), mx(x, CURB + y, z), c, m); e(17.6, .03, '#e9d3a2', 'walk'); e(16, .06, '#3fa9b8', 'metal'); for (const [w, d] of [[48, 9], [40, 18], [28, 26]]) solid(x, CURB, z, w, .5, d, { see: 1 }); for (let k = 0; k < 14; k++) { const a = (k + .5) / 14 * Math.PI * 2; if (k % 3 === 2) this.bench(x + Math.cos(a) * 30, z + Math.sin(a) * 21.5, Math.atan2(-Math.cos(a), -Math.sin(a))); else tree(k % 4 ? 'tree' : 'pine', x + Math.cos(a) * 32, z + Math.sin(a) * 24); } this.path(-360 + 3, -290, -62, -59); this.path(-357, -290, -135, -132); }
+    this.court(302, 211, 26, 15, '#3f6fa8'); for (const s of [-1, 1]) { const X = 302 + s * 13.6; box(X, CURB, 211, .16, 3.2, .16, '#3a4447', 'metal'); box(X - s * .5, CURB + 2.6, 211, .06, 1.1, 1.8, '#fbf7ee', 'plain'); geoAt(new THREE.TorusGeometry(.23, .02, 6, 18), mx(X - s * .8, CURB + 2.95, 211, Math.PI / 2), '#e8552c'); solid(X, 0, 211, .2, 3, .2, { see: 1 }); }
     // отель: круг перед входом, бассейн для второго
-    this.tar(-352, -296, 100, 127); geoAt(cyl(7, 7, .1, 36), mx(-324, CURB + .06, 114), '#e4ddd0', 'wall'); this.fountain(-324, 114); this.pool(-322, 307, 22, 9);
-    this.tar(-270, -234, 98.5, 127); this.tar(182, 214, 153, 178); this.tar(214, 263, 282, 327);
+    this.tar(-352, -296, -40.5, -13.5); geoAt(cyl(7, 7, .1, 36), mx(-324, CURB + .06, -27.5), '#e4ddd0', 'wall'); this.fountain(-324, -27.5); this.pool(-322, 211, 22, 9);
+    this.tar(-270, -234, 4, 32); this.tar(182, 214, 50, 75); this.tar(214, 263, 186, 231);
     // главный пляжный бульвар и вход на пирс
-    this.path(-290, -272, 341, 386); for (const x of [-350, -330, -310, -252, -232, -212]) { this.path(x - 1.2, x + 1.2, 343, 386); } this.path(-369, -193, 361, 364); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { tree('tree', -281 + s * 11, 347 + k * 15); this.bench(-281 + s * 7.6, 354 + k * 13, -s * Math.PI / 2); }
+    this.path(-290, -272, 245, 290); for (const x of [-350, -330, -310, -252, -232, -212]) { this.path(x - 1.2, x + 1.2, 247, 290); } this.path(-369, -193, 265, 268); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { tree('tree', -281 + s * 11, 251 + k * 15); this.bench(-281 + s * 7.6, 258 + k * 13, -s * Math.PI / 2); }
     // парк середины
-    { const x = -44, z = 96; this.path(-83, -8, z - 2.5, z + 2.5); this.path(x - 2.5, x + 2.5, 65, 127); this.path(x - 9, x + 9, z - 9, z + 9); this.fountain(x, z); for (let k = 0; k < 26; k++) { const u = rm(-36, 32), v = rm(-28, 28); if (Math.abs(u) < 5 || Math.abs(v) < 5 || Math.hypot(u, v) < 13) continue; tree(k % 3 ? 'tree' : 'pine', x + u, z + v); } for (const [u, v, h] of [[3.4, 16, -1.57], [-3.4, 16, 1.57], [3.4, -16, -1.57], [-3.4, -16, 1.57], [16, 3.4, 3.14], [-16, 3.4, 3.14]]) this.bench(x + u, z + v, h); }
+    { const x = -44, z = 1; this.path(-83, -8, z - 2.5, z + 2.5); this.path(x - 2.5, x + 2.5, -30, 32); this.path(x - 9, x + 9, z - 9, z + 9); this.fountain(x, z); for (let k = 0; k < 26; k++) { const u = rm(-36, 32), v = rm(-28, 28); if (Math.abs(u) < 5 || Math.abs(v) < 5 || Math.hypot(u, v) < 13) continue; tree(k % 3 ? 'tree' : 'pine', x + u, z + v); } for (const [u, v, h] of [[3.4, 16, -1.57], [-3.4, 16, 1.57], [3.4, -16, -1.57], [-3.4, -16, 1.57], [16, 3.4, 3.14], [-16, 3.4, 3.14]]) this.bench(x + u, z + v, h); }
     // больница
-    { const x = 20, z = 186; house(x, z, 36, 22, 4, 'f1', '#fff'); box(x, CURB, z - 11.4, 12, 3.4, .5, '#eef4f4', 'wall', 3); box(x, CURB, z - 11.7, 5, 2.6, .1, '#2a4a5a', 'metal'); box(x, CURB + 3.4, z - 13, 14, .3, 4.6, '#e8402c', 'wall', 3); for (const s of [-6, 6]) { box(x + s, CURB, z - 14.6, .3, 3.4, .3, '#fbf7ee', 'wall'); solid(x + s, CURB, z - 14.6, .3, 3, .3); } signAt('БОЛЬНИЦА', x, CURB + 4.6, z - 11.3, Math.PI, 9, '#ffffff', '#d9302a', null); for (const [w, h] of [[3.4, 1.1], [1.1, 3.4]]) box(x + 13, CURB + 9 - h / 2, z - 11.2, w, h, .3, '#d9302a', 'glow'); this.path(4, 36, 153, 175); this.tar(8, 32, 156, 168); }
+    { const x = 20, z = 94; house(x, z, 36, 22, 4, 'f1', '#fff'); box(x, CURB, z + 11.4, 12, 3.4, .5, '#eef4f4', 'wall', 3); box(x, CURB, z + 11.7, 5, 2.6, .1, '#2a4a5a', 'metal'); box(x, CURB + 3.4, z + 13, 14, .3, 4.6, '#e8402c', 'wall', 3); for (const s of [-6, 6]) { box(x + s, CURB, z + 14.6, .3, 3.4, .3, '#fbf7ee', 'wall'); solid(x + s, CURB, z + 14.6, .3, 3, .3); } signAt('БОЛЬНИЦА', x, CURB + 4.6, z + 11.3, 0, 9, '#ffffff', '#d9302a', null); for (const [w, h] of [[3.4, 1.1], [1.1, 3.4]]) box(x + 13, CURB + 9 - h / 2, z + 11.2, w, h, .3, '#d9302a', 'glow'); this.path(4, 36, 105, 127); this.tar(8, 32, 112, 124); }
     // участок: площадка у входа, сад галереи
-    for (const u of [-74, -26]) for (const v of [262, 330]) for (let k = 0; k < 4; k++) tree(k % 2 ? 'pine' : 'tree', u + rm(-7, 7), v + rm(-9, 9)); this.path(-34, 6, 249, 281); this.path(-83, 55, 317, 321); for (const x of [-46, 18]) this.path(x - 2, x + 2, 249, 353); this.path(-46, 18, 264, 268); geoAt(cyl(9, 9, .1, 40).scale(1.35, 1, 1), mx(-64, CURB + .03, 296), '#efe9da', 'walk'); geoAt(cyl(8.2, 8.2, .1, 40).scale(1.35, 1, 1), mx(-64, CURB + .05, 296), '#4fa8b4', 'metal'); solid(-64, CURB, 296, 18, .5, 12, { see: 1 });
-    [['#d9402e', 34, 262], ['#e9c23a', 40, 292], ['#2f7f8f', 32, 306]].forEach(([c, x, z], k) => { box(x, CURB, z, 3, .6, 3, '#efe9da', 'wall', 3); solid(x, CURB, z, 3, 3, 3); if (k === 0) geoAt(new THREE.TorusGeometry(1.5, .32, 14, 36), mx(x, CURB + 2.3, z, 0, .5), c, 'metal'); else if (k === 1) for (let q = 0; q < 5; q++) geoAt(bx3(1.6 - q * .2, .6, 1.6 - q * .2), mx(x, CURB + .9 + q * .62, z, 0, q * .4), c, 'metal'); else { geoAt(new THREE.SphereGeometry(1.1, 20, 14), mx(x, CURB + 1.7, z), c, 'metal'); geoAt(new THREE.SphereGeometry(.6, 16, 12), mx(x, CURB + 3.2, z), '#ffd23c', 'metal'); } });
+    for (const u of [-74, -26]) for (const v of [166, 234]) for (let k = 0; k < 4; k++) tree(k % 2 ? 'pine' : 'tree', u + rm(-7, 7), v + rm(-9, 9)); this.path(-34, 6, 153, 185); this.path(-83, 55, 221, 225); for (const x of [-46, 18]) this.path(x - 2, x + 2, 153, 257); this.path(-46, 18, 168, 172); geoAt(cyl(9, 9, .1, 40).scale(1.35, 1, 1), mx(-64, CURB + .03, 200), '#efe9da', 'walk'); geoAt(cyl(8.2, 8.2, .1, 40).scale(1.35, 1, 1), mx(-64, CURB + .05, 200), '#4fa8b4', 'metal'); solid(-64, CURB, 200, 18, .5, 12, { see: 1 });
+    [['#d9402e', 34, 166], ['#e9c23a', 40, 196], ['#2f7f8f', 32, 210]].forEach(([c, x, z], k) => { box(x, CURB, z, 3, .6, 3, '#efe9da', 'wall', 3); solid(x, CURB, z, 3, 3, 3); if (k === 0) geoAt(new THREE.TorusGeometry(1.5, .32, 14, 36), mx(x, CURB + 2.3, z, 0, .5), c, 'metal'); else if (k === 1) for (let q = 0; q < 5; q++) geoAt(bx3(1.6 - q * .2, .6, 1.6 - q * .2), mx(x, CURB + .9 + q * .62, z, 0, q * .4), c, 'metal'); else { geoAt(new THREE.SphereGeometry(1.1, 20, 14), mx(x, CURB + 1.7, z), c, 'metal'); geoAt(new THREE.SphereGeometry(.6, 16, 12), mx(x, CURB + 3.2, z), '#ffd23c', 'metal'); } });
     // площадь банка
-    for (const s of [-1, 1]) { for (let k = 0; k < 3; k++) tree('tree', 220 + s * 17, 13 + k * 9); this.bench(220 + s * 13, 18, -s * Math.PI / 2); this.bench(220 + s * 13, 28, -s * Math.PI / 2); } this.path(203, 237, 9, 36);
+    for (const s of [-1, 1]) { for (let k = 0; k < 3; k++) tree('tree', 220 + s * 17, -176 + k * 9); this.bench(220 + s * 13, -171, -s * Math.PI / 2); this.bench(220 + s * 13, -161, -s * Math.PI / 2); } this.path(203, 237, -180, -153);
     // зелень вдоль домов: газоны с пальмами в каменных кварталах
-    for (const [x0, x1, z0, z1] of [[-358, -288, 176, 183], [-273, -204, 173, 181], [-324, -318, 156, 178], [-242, -234, 156, 180], [178, 262, -28, -23], [282, 316, 4, 9], [212, 220, 66, 126], [312, 320, 98, 126], [214, 222, 184, 230], [309, 317, 156, 182], [178, 210, 272, 284], [224, 236, 252, 278], [314, 322, 252, 282]]) { this.lawn(x0, x1, z0, z1); const u = x1 - x0 > z1 - z0, l = u ? x1 - x0 : z1 - z0; for (let t = 5; t < l - 3; t += 11) { const X = u ? x0 + t : (x0 + x1) / 2, Z = u ? (z0 + z1) / 2 : z0 + t; if (!boxesNear(X, Z, 1.4).some(b => b.y1 > .4)) tree('tree', X, Z); } }
+    for (const [x0, x1, z0, z1] of [[-358, -288, 73, 80], [-273, -204, 70, 78], [-324, -318, 53, 75], [-242, -234, 53, 77], [178, 262, -217, -212], [282, 316, -185, -180], [212, 220, -121, -61], [312, 320, -89, -61], [214, 222, -38, 30], [178, 210, -40, -34], [318, 324, -38, 0], [214, 222, 81, 127], [309, 317, 53, 79], [178, 210, 176, 188], [224, 236, 156, 182], [314, 322, 156, 186]]) { this.lawn(x0, x1, z0, z1); const u = x1 - x0 > z1 - z0, l = u ? x1 - x0 : z1 - z0; for (let t = 5; t < l - 3; t += 11) { const X = u ? x0 + t : (x0 + x1) / 2, Z = u ? (z0 + z1) / 2 : z0 + t; if (!boxesNear(X, Z, 1.4).some(b => b.y1 > .4)) tree('tree', X, Z); } }
     // деревья на газонах, где свободно
     for (const b of BLKS) if (b.g) for (let k = 0; k < b.w * b.d / 420; k++) { const x = rm(b.x0 + 6, b.x1 - 6), z = rm(b.z0 + 6, b.z1 - 6); if (this.free(x, z, 3)) tree(k % 3 ? 'tree' : 'pine', x, z); }
   },
   // не занято ли место домом, стоянкой, дорожкой ко входу
-  busy: [[-352, -296, 98, 128], [-270, -234, 96, 128], [-335, -309, 298, 316], [-290, -272, 340, 386], [-54, -34, 86, 106], [4, 36, 152, 176], [-34, 6, 248, 282], [-78, -50, 284, 308], [28, 46, 256, 310], [-346, -318, 10, 26], [286, 318, 298, 316], [-370, -192, -82, -66], [-289, -273, -70, -56], [214, 264, 282, 328], [182, 214, 152, 180]],
+  busy: [[-352, -296, -42, -12], [-270, -234, 2, 34], [-335, -309, 202, 220], [-290, -272, 244, 290], [-54, -34, -9, 11], [4, 36, 104, 128], [-34, 6, 152, 186], [-78, -50, 188, 212], [28, 46, 160, 214], [-236, -208, -124, -108], [-356, -292, -124, -70], [286, 318, 202, 220], [-370, -192, -176, -160], [-289, -273, -164, -150], [214, 264, 186, 232], [182, 214, 49, 77]],
   free(x, z, r) { return !boxesNear(x, z, r).some(b => b.y1 > .4) && ![...LOTS, ...this.busy].some(q => x > q[0] - 1.5 && x < q[1] + 1.5 && z > q[2] - 1.5 && z < q[3] + 1.5) && !W.venues.some(v => { const [a, b] = v.s.p(0, -9); return Math.abs(x - (v.fx + a) / 2) < (v.s.rot % 2 ? 7 : 6) && Math.abs(z - (v.fz + b) / 2) < (v.s.rot % 2 ? 6 : 7); }); },
   dumps() { // баки у глухих стен домов и у чёрных ходов
     const put = (x, z) => { if (W.dumps.some(d => Math.hypot(d.x - x, d.z - z) < 16) || boxesNear(x, z, 1.5).some(b => b.y1 > .3) || W.doors.some(d => Math.hypot(d.x - x, d.z - z) < 3) || W.venues.some(v => Math.hypot(v.fx - x, v.fz - z) < 7 || v.fuse && Math.hypot(v.fuse.x - x, v.fuse.z - z) < 2.6)) return; W.dumps.push({ x, z, h: 0 }); prop('dump', x, z, 0); solid(x, CURB, z, 1.9, 1.2, 1.1); };
     for (const v of W.venues) if (!/^vil|cafe2/.test(v.id)) for (const u of [3, -3, 0]) put(...v.s.p(u, v.s.d + 1.9)); for (const h of W.houses) { const b = blkAt(h.x, h.z), s = b.z > h.z ? 1 : -1; put(h.x + h.w / 4, h.z + s * (h.d / 2 + 1.8)); }
   },
-  bridge(x0, x1, c, end) { // настил, тротуары, стальные арки
-    const z = MAIN.z, L = x1 - x0, xc = (x0 + x1) / 2; this.slab(x0, x1, z - 11.8, z + 11.8, -.8, .8, '#63676a', 'road', 6);
-    for (const s of [-1, 1]) { const Z = z + s * 10.9, B = z + s * 11.8; W.grounds.push([x0 - 2, x1 + 2, Math.min(Z - .9, Z + .9), Math.max(Z - .9, Z + .9), .2]); box(xc, 0, Z, L, .2, 1.8, '#a9a598', 'walk', 1, 'Y'); box(xc, 0, B, L, 1.1, .16, c, 'metal'); solid(xc, 0, B, L, 6, .3, { see: 1 }); const n = Math.max(1, Math.round(L / 60)), w = L / n; for (let k = 0; k < n; k++) { const m = x0 + (k + .5) * w, R = 14, Y = t => 1 + 9 * (1 - t * t); for (let i = 0; i < R; i++) { const a = i / R * 2 - 1, b = (i + 1) / R * 2 - 1, X0 = m + a * w / 2, X1 = m + b * w / 2, l = Math.hypot(X1 - X0, Y(b) - Y(a)); geoAt(bx3(l + .1, .55, .5), mx((X0 + X1) / 2, (Y(a) + Y(b)) / 2, B, 0, 0, Math.atan2(Y(b) - Y(a), X1 - X0)), c, 'metal'); if (i) box(X0, 1, B, .1, Y(a) - 1, .1, '#e9e4d8', 'metal'); } } for (let X = x0; X <= x1; X += L / Math.max(2, Math.round(L / 30))) box(X, -6, z + s * 9, 1.6, 5.6, 1.6, '#b9ae98', 'wall', 3); for (let X = x0 + 8; X < x1; X += 24) this.lamp(X, Z + s * .3, s > 0 ? Math.PI : 0, 0); }
+  bridge(x0, x1, c, end, z = MAIN.z, H = 11.8) { // настил, тротуары, стальные арки
+    const L = x1 - x0, xc = (x0 + x1) / 2; this.slab(x0, x1, z - H, z + H, -.8, .8, '#63676a', 'road', 6);
+    for (const s of [-1, 1]) { const Z = z + s * (H - .9), B = z + s * H; W.grounds.push([x0 - 2, x1 + 2, Math.min(Z - .9, Z + .9), Math.max(Z - .9, Z + .9), .2]); box(xc, 0, Z, L, .2, 1.8, '#a9a598', 'walk', 1, 'Y'); box(xc, 0, B, L, 1.1, .16, c, 'metal'); solid(xc, 0, B, L, 6, .3, { see: 1 }); const n = Math.max(1, Math.round(L / 60)), w = L / n; for (let k = 0; k < n; k++) { const m = x0 + (k + .5) * w, R = 14, Y = t => 1 + 9 * (1 - t * t); for (let i = 0; i < R; i++) { const a = i / R * 2 - 1, b = (i + 1) / R * 2 - 1, X0 = m + a * w / 2, X1 = m + b * w / 2, l = Math.hypot(X1 - X0, Y(b) - Y(a)); geoAt(bx3(l + .1, .55, .5), mx((X0 + X1) / 2, (Y(a) + Y(b)) / 2, B, 0, 0, Math.atan2(Y(b) - Y(a), X1 - X0)), c, 'metal'); if (i) box(X0, 1, B, .1, Y(a) - 1, .1, '#e9e4d8', 'metal'); } } for (let X = x0; X <= x1; X += L / Math.max(2, Math.round(L / 30))) box(X, -6, z + s * (H - 2.8), 1.6, 5.6, 1.6, '#b9ae98', 'wall', 3); for (let X = x0 + 8; X < x1; X += 24) this.lamp(X, Z + s * .3, s > 0 ? Math.PI : 0, 0); }
     if (end) { const X = end < 0 ? x0 : x1; solid(X, 0, z, .4, 6, 24, { see: 1 }); for (const s of [-1, 1]) box(X - end * 12, 0, z + s * 11.2, .5, 7, .5, '#3a4a4c', 'metal'); box(X - end * 12, 6.2, z, .4, 1.8, 23, '#1f6f4a', 'metal'); signAt(end < 0 ? 'ОТМЕЛЬ  ←  ВЫЕЗД' : 'ВЫЕЗД  →  ОТМЕЛЬ', X - end * 12.3, 7.1, z, end < 0 ? Math.PI / 2 : -Math.PI / 2, 12, '#1f6f4a', '#ffffff', null, { h: 1.3 }); }
   },
   pier() {
@@ -149,5 +160,5 @@ const TOWN = {
 };
 function buildCity() {
   TOWN.ground(); TOWN.marks(); for (const [x, z, w, d, n, m, sh] of HOMES) house(x, z, w, d, n, m, '#fff', sh || 0); TOWN.places(); TOWN.street(); yard(); TOWN.dumps();
-  const x = [MAIN.x0, ...ISLES.flatMap(I => [I.x0, I.x1]), MAIN.x1]; [['#b5563f', -1], ['#2f8f8a', 0], ['#b5563f', 0], ['#2f8f8a', 1]].forEach(([c, e], k) => TOWN.bridge(x[k * 2], x[k * 2 + 1], c, e)); TOWN.pier(); litter();
+  const x = [MAIN.x0, ...ISLES.flatMap(I => [I.x0, I.x1]), MAIN.x1]; [['#b5563f', -1], ['#2f8f8a', 0], ['#b5563f', 0], ['#2f8f8a', 1]].forEach(([c, e], k) => TOWN.bridge(x[k * 2], x[k * 2 + 1], c, e)); TOWN.bridge(ISLES[0].x1, ISLES[2].x0, '#2f8f8a', 0, NORTH.z, 7.8); TOWN.pier(); litter();
 }

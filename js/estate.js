@@ -23,7 +23,7 @@ function menuColl() { const all = () => [...G.bag, ...S.stash], has = i => all()
 
 /* ---------- районы ---------- */
 const TERR = {
-  P: [[-318, -4, 'Холмы'], [228, 27, 'Деловой центр'], [-32, 259, 'Пальмы'], [-281, 354, 'Пляж']], cap: null, fl: [], inc: 0,
+  P: [[-300, -156, 'Холмы'], [228, -162, 'Деловой центр'], [-32, 163, 'Пальмы'], [-281, 258, 'Пляж']], cap: null, fl: [], inc: 0,
   dots(f) { this.P.forEach(([x, z, n], i) => f(x, z, S.terr[i] ? '#7df0c0' : '#8b5cf6', n + (S.terr[i] ? ', твой' : ''), 4)); },
   act: i => () => { if (G.role === 'cop' || S.terr[i] || TERR.cap) return null; const n = TERR.P[i][2]; if (!G.crim) return { t: 'Район: ' + n, s: 'Сначала надень маску', f: needMask }; return { t: 'Захватить район: ' + n, s: 'Продержись 45 секунд у флага', f: () => { TERR.cap = { i, t: 45, L: [] }; big('Захват: ' + n, 'Держись у флага. Чужая группа уже едет'); addNoto(5); } }; },
   tick(dt) {

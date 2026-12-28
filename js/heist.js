@@ -35,7 +35,7 @@ function setMask(on, silent) {
 }
 function addNoto(n) { G.done = true; G.npt += n; let l = 1; NPT.forEach((q, i) => { if (G.npt >= q) l = i + 1; }); if (l > G.noto) { G.noto = l; snd.tone(180, .5, .2, 'sawtooth', 420); big('Дурная слава ' + l, `Скупщики платят больше: ×${KN().toFixed(2).replace('.', ',')}. Полиция злее`); } }
 function crime(n, p) { if (G.role === 'cop') return; if (!G.crim) setMask(true, true); G.crim = true; G.heat = Math.max(G.heat, n); addNoto(2); }
-function alertShot(p) { if (G.role === 'cop') return; const v = venueAt(p.x, p.z, 1); if (v && !v.alarm) v.sht = (v.sht || 0) + 1; if (v && v.sht > 1 && !v.alarm) raise(v, 'Слышны выстрелы', 1); else if (!v && player.z > -160 && G.time - (G.shD || -99) > 20) { G.shD = G.time; dispatch(p.x, p.z, 'Слышны выстрелы'); } }
+function alertShot(p) { if (G.role === 'cop') return; const v = venueAt(p.x, p.z, 1); if (v && !v.alarm) v.sht = (v.sht || 0) + 1; if (v && v.sht > 1 && !v.alarm) raise(v, 'Слышны выстрелы', 1); else if (!v && player.z > -280 && G.time - (G.shD || -99) > 20) { G.shD = G.time; dispatch(p.x, p.z, 'Слышны выстрелы'); } }
 
 /* ---------- тревога и наряды ---------- */
 /* шум будит сигнализацию: двадцать секунд, чтобы отключить щиток на улице */
@@ -64,7 +64,7 @@ function police(dt) {
   if (G.heat > 0 && G.role !== 'cop') { const quiet = G.time - (G.lastT || 0); if (!(G.eta > 0) && !(G.need > 0) && quiet > 22 + G.noto * 4) { G.heat = 0; G.last = null; toast('Погоня отстала. Маску всё равно видно', 'good'); for (const p of G.peds) if (p.role === 'cop') { p.al = 0; p.lethal = 0; } } else if (quiet < 3 && G.heat > 0 && (G.rein = (G.rein || 0) + dt) > 34 - G.noto * 3) { G.rein = 0; G.need = (G.need || 0) + 1; if (G.noto > 2) toast('Полиция вызвала подмогу', 'hot'); } }
   if (G.cuff > 0) G.cuff = Math.max(0, G.cuff - dt * .8);
   // городской патруль: иногда едет мимо
-  if (player.z > -150 && G.role !== 'cop' && !G.heat && (G.pat = (G.pat || 30) - dt) < 0) { G.pat = rnd(40, 80); if (!G.cars.some(c => c.type === 'police' && c.ai === 'patrol')) spawnPatrol(); } if (G.noto >= 4 && G.heat > 0 && !G.block && G.crim) roadblock(); if (!G.heat && G.block) { for (const c of G.block) if (!c.gone) c.remove(); G.block = null; }
+  if (player.z > -280 && G.role !== 'cop' && !G.heat && (G.pat = (G.pat || 30) - dt) < 0) { G.pat = rnd(40, 80); if (!G.cars.some(c => c.type === 'police' && c.ai === 'patrol')) spawnPatrol(); } if (G.noto >= 4 && G.heat > 0 && !G.block && G.crim) roadblock(); if (!G.heat && G.block) { for (const c of G.block) if (!c.gone) c.remove(); G.block = null; }
 }
 function spawnPatrol() { const l = STREETS().filter(n => { const d = Math.hypot(n.x - player.x, n.z - player.z); return d > 80 && d < 150; }), n = pick(l); if (!n) return; const c = new Car('police', n.x, n.z, 0, { ai: 'patrol' }); c.crew = [seat(c, LOOK.cop, 1), seat(c, LOOK.cop2, -1)]; }
 function patrolCar(c, dt) { if (G.crim && !(G.immune > G.time) && Math.hypot(player.x - c.x, player.z - c.z) < 38 && los(c, player, 1.2, 1)) { c.ai = 'cop'; seenBy(c.crew[0]); return; } if (G.heat && G.last) { c.ai = 'cop'; return; } traffic(c, dt); }
