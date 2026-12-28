@@ -1,4 +1,6 @@
 'use strict';
+const VER = 'Обновление 28.12, 14:40'; // видно на входе и в паузе: по нему ясно, свежая ли страница открыта
+document.getElementById('ver').textContent = VER;
 /* Твёрдые машины: пешеход упирается в кузов, может запрыгнуть на капот и крышу; боты обходят машину по борту; камера не заезжает внутрь кузова */
 const BUMP = {
   T: {}, STEP: .45,
@@ -19,6 +21,9 @@ const BUMP = {
     const low = Math.min(s.hood, s.trunk), m = nx >> 1; let z0 = nz, z1 = 0; for (let z = 0; z < nz; z++) if (H[z * nx + m] > low + .35) { z0 = Math.min(z0, z); z1 = z; }
     return this.T[type] = { H, nx, nz, w, l, low, roof: s.roof, z0: z0 / 10 - l, z1: z1 / 10 - l };
   },
+  // от человека до борта, и груз из рук в багажник
+  gap(c, p) { const S = Math.sin(c.h), C = Math.cos(c.h), dx = p.x - c.x, dz = p.z - c.z; return Math.hypot(Math.max(0, Math.abs(dx * C - dz * S) - c.s.w), Math.max(0, Math.abs(dx * S + dz * C) - c.s.L / 2)); },
+  load(c) { if (bagUsed(c.trunk) + ITEM[G.carry.id][2] > Math.max(ITEM[G.carry.id][2], c.cap)) return false; c.trunk.push(G.carry); c.used = 1; G.carry = null; carryMesh(); snd.punch(null); toast('Груз в багажнике', 'good'); return true; },
   ok: c => !c.s.bike && !c.s.heli && !c.s.boat && !c.gone,
   // машина и точка в её осях
   at(x, z, r, f) { for (const c of G.cars) { const dx = x - c.x, dz = z - c.z; if (Math.abs(dx) > 5 || Math.abs(dz) > 5 || !this.ok(c)) continue; const S = Math.sin(c.h), C = Math.cos(c.h), a = dx * C - dz * S, b = dx * S + dz * C; if (Math.abs(a) < c.s.w + r && Math.abs(b) < c.s.L / 2 + r) f(c, a, b, S, C); } },
@@ -48,5 +53,7 @@ const BUMP = {
 /* Подсказка у машины: E сажает за руль и высаживает, если рядом нет другого дела; иначе посадка на Q. G работает как раньше */
 { const f0 = findAct; findAct = () => { // eslint-disable-line no-func-assign
   const p = player, a = f0(); if (p.dead || p.busted || G.act) return a; if (p.car) return a || (!TOUCH && Math.abs(p.car.v) < 1.5 ? { t: 'Выйти из машины', s: '', f: () => leaveCar() } : null);
-  if (G.carry || a && a.alt) return a; const c = nearCar(); if (!c || Math.abs(c.v) > 2) return a; const mine = c.own || c.own2 || c.rent || c.was, b = { t: mine ? 'Сесть за руль' : 'Угнать машину', s: c.rent ? 'Прокатная' : c.drv ? 'Внутри водитель' : '', f: () => enterCar(), o: c }; if (a) { a.alt = b; return a; } return b;
+  if (a && a.alt) return a; const c = nearCar(), w = c ? null : G.cars.find(q => q.hp <= 0 && !q.ai && BUMP.gap(q, p) < 1.2);
+  if (w && !a) return w.rent && p.z < -285 ? { t: 'Заменить прокатную', s: 'Эта сломалась, вторая тоже бесплатно', f: rentCar, o: w } : { t: 'Машина сломалась', s: 'На ней уже не уехать', f: () => toast('Машина сломалась, нужна другая'), o: w };
+  if (!c || Math.abs(c.v) > 2) return a; const mine = c.own || c.own2 || c.rent || c.was, b = { t: mine ? 'Сесть за руль' : 'Угнать машину', s: G.carry ? 'Груз ляжет в багажник' : c.rent ? 'Прокатная' : c.drv ? 'Внутри водитель' : '', f: () => enterCar(), o: c }; if (a) { a.alt = b; return a; } return b;
 }; }
