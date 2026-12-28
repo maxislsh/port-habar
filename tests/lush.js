@@ -1,0 +1,10 @@
+// Зелень и даль: трава только на газонах и песке, клумбы и вазоны не мешают ходить, дальний город ночью не белый
+const { open, help } = require('./lib'); (async () => {
+  const { b, p } = await open({ viewport: { width: 640, height: 360 } }); await p.play(); await help(p); let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log((v ? 'да  ' : 'НЕТ ') + n, x); }, e = f => p.evaluate(f);
+  let r = await e(() => { const o = { road: 0, ven: 0, lawn: 0, sand: 0 }; for (const v of W.venues) for (let i = 1; i < 5; i++) for (let j = 1; j < 5; j++) { const [a, c, d, f] = v.r, t = LUSH.at(lerp(a, c, i / 5), lerp(d, f, j / 5)); if (t === 1) o.ven++; } for (const q of ROADS) for (let t = q.a + 8; t < q.b - 8; t += 5) if (LUSH.at(q.v ? q.k + 3 : t, q.v ? t : q.k + 3) === 1) o.road++; for (const t of LUSH.type) { if (t === 1) o.lawn++; if (t === 2) o.sand++; } return o; });
+  ok('трава не растёт на дорогах и в домах', !r.road && !r.ven, JSON.stringify(r)); ok('газоны и песок есть', r.lawn > 4e4 && r.sand > 2e4);
+  r = await e(() => { const L = []; for (const v of W.venues) { tp(v.fx, v.fz); const n = NAV.find(player.x, player.z, v.x, v.z, 200000); if (!n) L.push(v.id); } return [LUSH.n, LUSH.pz, L]; }); ok('клумбы и вазоны стоят, к дверям можно пройти', r[0] > 100 && r[1] > 3 && !r[2].length, JSON.stringify(r));
+  r = await e(() => { const N = h => { S.clock = DAY * h / 24; view(.1); return LUSH.F.ng.value; }; return [N(12), N(23), SUN.sk.material.type]; }); ok('дальний город знает время суток', r[0] === 0 && r[1] === 1 && r[2] === 'ShaderMaterial', r.join(' '));
+  r = await e(() => { tp(0, 180); view(.1); const a = [LUSH.m.visible, LUSH.g.instanceCount]; PACE.weak = 1; view(.1); a.push(LUSH.g.instanceCount); OPT.fx = 0; view(.1); a.push(LUSH.m.visible); return a; }); ok('на слабом компьютере травы вдвое меньше, без обработки её нет', r[0] && r[2] * 2 <= r[1] && !r[3], r.join(' '));
+  bad += p.errs.length; console.log(bad ? 'не прошло ' + bad : 'всё прошло', 'ошибок', p.errs.length); await b.close(); process.exit(bad ? 1 : 0);
+})();
