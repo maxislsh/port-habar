@@ -187,3 +187,6 @@ body.booting #hud,body.booting .t,body.booting #big{opacity:0!important}
 #menu.boot .all{min-height:44px;background:var(--mint);color:#17191b;border:0;border-radius:0;font:700 15px "Roboto Condensed",sans-serif}#menu.boot .all:disabled{opacity:.35}#menu.boot #mx{pointer-events:auto;margin:0;flex:none;align-self:center;min-height:48px}
 @media(max-height:480px){#menu.boot section{padding:8px;gap:5px}#menu.boot .bl button{min-height:46px}#menu.boot .bl .pic{width:46px}#menu.boot h2{font-size:20px}}
 @media(orientation:portrait) and (max-width:700px){#menu.boot #ml{align-items:flex-end;gap:6px}#menu.boot section{width:calc(50% - 3px);max-height:46vh;padding:8px}#menu.boot .bl .pic{width:44px}#menu.boot .bl b{font-size:14px}}
+/* H: прокачка дома, подсказка внизу как в оригинале */
+#ship{display:flex;gap:8px;align-items:center;background:var(--gl);color:#fff;border-radius:3px;padding:5px 12px;min-height:34px;font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;pointer-events:auto}#ship[hidden]{display:none}.touch #ship{min-height:44px}.touch #ship kbd{display:none}
+.nd.here{outline:3px solid var(--mint);outline-offset:3px}

@@ -1,6 +1,6 @@
 'use strict';
 /* Участок: документ и флаг, оранжерея, лаборатория, верстаки, стол коллекций. Районы города: захват и доход */
-const FLAG = { m: null, sync() { if (this.m) this.m.visible = !S.plot; } };
+const FLAG = { sync() { HOME.sync(); } }; // табличка «Сдаётся» на пустом участке
 /* производство идёт по настоящим часам, поэтому работает и когда игра закрыта */
 const MACH = {
   grow: { n: 'Оранжерея', raw: ['bushL', 'bushE', 'bush'], rn: 'куст в горшке', T: 240, out: 'harv', q: 2, w: 'Растёт', d: 'Мешки урожая берёт скупщик в городе' },
@@ -35,8 +35,8 @@ const TERR = {
   day() { S.terr.forEach((v, i) => { if (v && chance(.3)) { S.terr[i] = 0; feed(pick(BOTN), 'отбил район ' + this.P[i][2]); } }); this.sync(); }, sync() { this.fl.forEach((m, i) => m.material.color.copy(col(S.terr[i] ? '#7df0c0' : '#8b5cf6'))); }
 };
 function buildEstate() {
-  const s = new Site(PLOT.x, PLOT.z, 0, PLOT.w, PLOT.d), at = (k, u, v, r = 2.2) => { const [x, z] = s.p(u, v); HX.acts.push({ x, z, r, id: 'm_' + k, a: () => S.plot && S.up[k] ? { t: k === 'coll' ? 'Стол коллекций' : MACH[k].n, s: k === 'coll' ? '' : S.m[k] ? left(S.m[k]) > 0 ? `Ещё ${Math.ceil(left(S.m[k]) / 60)} мин` : 'Готово' : 'Простаивает', f: () => k === 'coll' ? menuColl() : menuMach(k) } : null }); }; at('grow', 10, 27.6); at('lab', -13.6, 12.6); at('contra', -13.4, 6.6); at('bench', 12, 12.6); at('coll', 12, 7.6);
+  const s = new Site(PLOT.x, PLOT.z, 0, PLOT.w, PLOT.d), at = (k, u, v, r = 2.2) => { const [x, z] = s.p(u, v); HX.acts.push({ x, z, r, id: 'm_' + k, a: () => S.plot && S.up[k] ? { t: k === 'coll' ? 'Стол коллекций' : MACH[k].n, s: k === 'coll' ? '' : S.m[k] ? left(S.m[k]) > 0 ? `Ещё ${Math.ceil(left(S.m[k]) / 60)} мин` : 'Готово' : 'Простаивает', f: () => k === 'coll' ? menuColl() : menuMach(k) } : null }); }; at('grow', 10, 27.4); at('lab', -13.6, 12.6); at('contra', -13.4, 6.6); at('bench', 12, 12.6); at('coll', 12, 7.6);
   const f = (x, z, c) => { geoAt(cyl(.05, .05, 4.4, 8), mx(x, 2.2, z), '#c9ccd0', 'metal'); const m = new THREE.Mesh(bx3(1.5, .85, .04), new THREE.MeshLambertMaterial({ color: col(c) })); m.position.set(x + .8, 3.9, z); m.castShadow = true; scene.add(m); return m; };
-  const [x, z] = s.p(4, 3); FLAG.m = f(x, z, '#e0262e'); HX.acts.push({ x, z, r: 2.6, id: 'flag', a: () => S.plot ? null : S.deed ? { t: 'Занять участок', s: 'Документ при тебе', f: () => act(2, 'Подписываю', () => { S.plot = 1; S.deed = 0; FLAG.sync(); snd.fanfare(); big('Участок твой', 'Тайник, стол отмывки и место под производство'); hubPeople(); jobs(); save(); }) } : no('Свободный участок', 'Нужен документ на землю с чёрного рынка') });
+  const [x, z] = s.p(2.4, .4); HX.acts.push({ x, z, r: 2.6, id: 'flag', a: () => S.plot ? null : S.deed ? { t: 'Занять участок', s: 'Документ при тебе', f: () => act(2, 'Подписываю', () => { S.plot = 1; S.deed = 0; HOME.sync(); snd.fanfare(); big('Участок твой', 'Тайник, стол отмывки и место под производство'); hubPeople(); jobs(); save(); }) } : no('Свободный участок', 'Нужен документ на землю с чёрного рынка') });
   TERR.P.forEach(([x, z], i) => { TERR.fl.push(f(x, z, '#8b5cf6')); solid(x, 0, z, .3, 4, .3, { see: 1 }); HX.acts.push({ x, z, r: 2.6, a: TERR.act(i) }); }); TERR.sync();
 }
