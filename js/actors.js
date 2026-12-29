@@ -80,7 +80,7 @@ const AIMT = { t: null, find() { const p = player; let b = null, bs = .5; const 
 
 /* ---------- машины ---------- */
 class Car {
-  constructor(type, x, z, h, o = {}) { this.type = type; this.s = VT[type]; Object.assign(this, carMesh(type, o.color || pick(this.s.cols))); this.x = x; this.z = z; this.h = h; this.v = 0; this.vl = 0; this.yaw = 0; this.steer = 0; this.st = 0; this.thr = 0; this.hp = this.s.hp * 2; this.max = this.hp; this.trunk = []; this.cap = { van: 14, pickup: 12, sport: 4, hatch: 5, low: 7 }[type] || 7; this.y = 0; Object.assign(this, o); scene.add(this.root); G.cars.push(this); this.sync(0); }
+  constructor(type, x, z, h, o = {}) { this.type = type; this.s = VT[type]; this.color0 = o.color || pick(this.s.cols); Object.assign(this, carMesh(type, this.color0)); this.x = x; this.z = z; this.h = h; this.v = 0; this.vl = 0; this.yaw = 0; this.steer = 0; this.st = 0; this.thr = 0; this.hp = this.s.hp * 2; this.max = this.hp; this.trunk = []; this.cap = { van: 14, pickup: 12, sport: 4, hatch: 5, low: 7 }[type] || 7; this.y = 0; Object.assign(this, o); scene.add(this.root); G.cars.push(this); this.sync(0); }
   remove() { scene.remove(this.root); this.gone = true; const i = G.cars.indexOf(this); if (i >= 0) G.cars.splice(i, 1); for (const p of this.crew || []) if (!p.out) p.remove(); if (this.drv) this.drv.remove(); }
   damage(n, by) { if (this.hp <= 0) return; this.hp -= n; if (this === player.car && this.hp <= 0) { toast('Машина сломалась'); } if (by === player && this.ai && this.ai !== 'cop') this.scared = 8; }
   update(dt) {

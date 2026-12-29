@@ -26,7 +26,7 @@ const GOODS = {
     const cs = G.cars.filter(c => c.trunk.length && dist2(c, player) < 26), n = cs.reduce((a, c) => a + c.trunk.length, 0); if (n) R.push(['Разгрузить машину в тайник', `Вещей в багажнике: ${n}`, () => { for (const c of cs) while (c.trunk.length && S.stash.length < STCAP()) S.stash.push(c.trunk.pop()); save(); back(); }, full]);
     if (!G.carry) for (const id of [...new Set(S.stash.filter(i => ITEM[i.id][4]).map(i => i.id))]) R.push([`${ITEM[id][0]} × ${S.stash.filter(i => i.id === id).length}`, 'Взять в руки', () => { G.carry = S.stash.splice(S.stash.findIndex(i => i.id === id), 1)[0]; carryMesh(); save(); }]);
   },
-  shop(R, k, again) { const c = Math.round(this.P * k / 50) * 50, have = G.pocket + (player.z < -285 ? S.dirty : 0); R.push(['Купить контрабандный груз', `${money(c)}. ${G.carry ? 'Сначала освободи руки' : 'Для верстака на участке, выдают в руки'}`, () => { if (player.z < -285) payDirty(c); else G.pocket -= c; G.carry = { id: 'contr', v: ITEM.contr[1] }; carryMesh(); snd.coin(); save(); }, !!G.carry || have < c]); void again; }
+  shop(R, k, again) { const c = Math.round(this.P * k / 50) * 50, have = G.pocket + (player.z < -285 ? S.dirty : 0); R.push(['Купить контрабандный груз', `${money(c)}. ${G.carry ? 'Сначала освободи руки' : have < c ? 'Не хватает наличных: ' + money(c - have) : 'Для верстака на участке, выдают в руки'}`, () => { if (player.z < -285) payDirty(c); else G.pocket -= c; G.carry = { id: 'contr', v: ITEM.contr[1] }; carryMesh(); snd.coin(); save(); }, !!G.carry || have < c]); void again; }
 };
 {
   const b0 = buildVenues; buildVenues = () => { b0(); GOODS.spots(); }; // eslint-disable-line no-func-assign
