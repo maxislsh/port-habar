@@ -169,9 +169,14 @@ function spawnWalker() {
 }
 
 /* ---------- люди заведений: появляются, когда игрок рядом ---------- */
-function stockVenue(v, dt) {
-  const d = Math.hypot(v.x - player.x, v.z - player.z), near = d < 62; if (near && !v.live) { v.live = 1; if (!v.ppl) { v.ppl = v.npcs.map(n => { if (v.closed && n.role !== 'guard') return null; const lk = n.role === 'clerk' ? (q => q[Math.abs(Math.round(v.x + n.x)) % q.length])(v.tier % 2 ? LOOK.clerks : LOOK.clerkFs) : n.role === 'guard' ? LOOK.guards[Math.abs(Math.round(n.x * 3 + n.z)) % LOOK.guards.length] : n.role === 'cop' ? pick([LOOK.cop, LOOK.cop2]) : pick(CIVS), p = new Ped(lk, n.x, n.z, n.h, n.role); p.home = { x: n.x, z: n.z, h: n.h }; p.ven = v; p.dance = n.dance; p.patrol = n.patrol; if (n.role === 'cop') p.post = 1; return p; }).filter(Boolean); } }
-  else if (d > 85 && v.live) { v.live = 0; for (const p of v.ppl || []) if (!p.gone) p.remove(); v.ppl = null; if (v.robbed && G.time - v.robbed > 200) restock(v); }
+function stockPed(v, n) { if (v.closed && n.role !== 'guard') return null; const lk = n.role === 'clerk' ? (q => q[Math.abs(Math.round(v.x + n.x)) % q.length])(v.tier % 2 ? LOOK.clerks : LOOK.clerkFs) : n.role === 'guard' ? LOOK.guards[Math.abs(Math.round(n.x * 3 + n.z)) % LOOK.guards.length] : n.role === 'cop' ? pick([LOOK.cop, LOOK.cop2]) : pick(CIVS), p = new Ped(lk, n.x, n.z, n.h, n.role); p.home = { x: n.x, z: n.z, h: n.h }; p.ven = v; p.dance = n.dance; p.patrol = n.patrol; if (n.role === 'cop') p.post = 1; return p; }
+function stockVenue(v) {
+  const d = Math.hypot(v.x - player.x, v.z - player.z);
+  if (d < 62 && !v.live) {
+    if (!v.ppl && player.car && Math.abs(player.car.v) > 4) { // на ходу люди появляются по одному, чтобы кадр не вставал
+      if (G.stF > G.time) return; G.stF = G.time + .1; v.pre = v.pre || []; if (v.pre.length < v.npcs.length) { v.pre.push(stockPed(v, v.npcs[v.pre.length])); return; } }
+    v.live = 1; if (!v.ppl) { const P = v.pre || []; v.ppl = v.npcs.map((n, i) => i < P.length ? P[i] : stockPed(v, n)).filter(Boolean); v.pre = null; }
+  } else if (d > 85 && (v.live || v.pre)) { v.live = 0; for (const p of [...v.ppl || [], ...v.pre || []]) if (p && !p.gone) p.remove(); v.ppl = v.pre = null; if (v.robbed && G.time - v.robbed > 200) restock(v); }
 }
 function restock(v) { v.robbed = 0; v.alarm = 0; v.cd = 0; v.cut = 0; v.hot = 0; for (const c of v.conts) { c.opn = 0; setCont(c, true); } for (const d of v.doors) if (d.lock0 && !d.lock) { d.lock = 1; d.ta = 0; d.box.soft = 0; NAV.dirty(d.box); } for (const l of W.lamps) if (l.ven === v) { l.on = 1; if (l.m) l.m.visible = true; } }
 
