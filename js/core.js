@@ -95,7 +95,7 @@ const snd = {
     const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
     const g = c.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(this.sfx); s.start(); return g;
   },
-  vol(pos) { if (!pos || !window.cam) return 1; const d = Math.hypot(pos.x - cam.position.x, pos.z - cam.position.z); return clamp(1 - d / 130, 0, 1) ** 2; },
+  vol(pos) { if (!pos || typeof cam === 'undefined' || !cam) return 1; const d = Math.hypot(pos.x - cam.position.x, pos.z - cam.position.z); return !(d >= 0) ? 1 : clamp(1 - d / 130, 0, 1) ** 2; },
   noise(dur, f, v, pos, type = 'lowpass', f2) {
     if (!this.ctx) return; v *= this.vol(pos); if (v < .01) return;
     const c = this.ctx, t = c.currentTime, s = c.createBufferSource(); s.buffer = this.noiseBuf;

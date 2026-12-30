@@ -19,6 +19,7 @@ const GOODS = {
   rows(k, M, R, again) {
     const q = this.src(M.raw), wh = { grow: 'Кусты бывают в аптеках, снаряжении, оружейных, кафе и отеле', lab: 'Канистры бывают в магазинах, на заправках, в кафе и отелях', contra: 'Продают контрабандисты, торговый центр и Кирза у мотеля. Бывает в порту' }[k], T = String(Math.round(M.T * TK[k]() / 6) / 10).replace('.', ',');
     R.push([q ? { grow: 'Посадить: ', lab: 'Залить: ', contra: 'Перепаковать: ' }[k] + ITEM[q.id][0].toLowerCase() : 'Нужен ' + M.rn, q ? `Лежит ${q.w}. Готово через ${T} мин` : wh + '. Привези в руках или в багажнике', () => { q.take(); if (k === 'grow') { S.bush = q.id; this.grow(); } else { S.m[k] = { t0: Date.now(), T: Math.round(M.T * TK[k]()), out: Array(TQ[k]() + (q.id === 'reagQ' ? 1 : 0)).fill(M.out) }; } S.st.raw = 1; save(); again(); }, !q].map((x, i) => i === 0 && !q && k === 'lab' ? 'Нужна канистра реагентов' : x));
+    if (!q) { const v = WAY.raw(M.raw); if (v) R.push(['Показать, где взять', v.name, () => WAY.venue(v)]); }
   },
   better(R, again) { const o = MACH.grow.raw, i = S.bush ? o.indexOf(S.bush) : 9, q = this.src(o.slice(0, Math.min(3, i))); if (S.bush) R.push([ITEM[S.bush][0], `Растёт заново сам. Мешков за раз: ${TQ.grow()}`, null]); if (q) R.push(['Посадить вместо него: ' + ITEM[q.id][0].toLowerCase(), 'Даёт больше мешков. Рост начнётся сначала', () => { q.take(); S.bush = q.id; this.grow(); save(); again(); }]); },
   stash(R, back) { // крупный груз в тайнике

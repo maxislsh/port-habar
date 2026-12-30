@@ -27,7 +27,7 @@ const RIG = {
   drop(r) { scene.remove(r.g); r.o.rig = null; this.L.splice(this.L.indexOf(r), 1); }, clear() { for (const r of this.L.slice()) this.drop(r); },
   near(p) { let b = null, d = 45; for (const r of this.L) { const q = dist2(r, p); if (q < d) { d = q; b = r; } } return b; },
   tick(dt) {
-    for (const r of this.L.slice()) { r.t += dt; r.g.position.y = r.y + Math.sin(G.time * 60) * .004; if ((r.n = (r.n || 0) - dt) < 0) { r.n = .15; snd.noise(.16, r.k === 'drill' ? 2200 : 3600, r.k === 'drill' ? .35 : .14, r, 'bandpass', 2000); FX.spark(r.x + Math.sin(r.a) * .5, r.y, r.z + Math.cos(r.a) * .5, 2); }
+    for (const r of this.L.slice()) { r.t += dt; r.g.position.y = r.y + Math.sin(G.time * 60) * .004; if ((r.n = (r.n || 0) - dt) < 0) { r.n = .15; if (!SFX.B.drill) snd.noise(.16, r.k === 'drill' ? 2200 : 3600, r.k === 'drill' ? .35 : .14, r, 'bandpass', 2000); FX.spark(r.x + Math.sin(r.a) * .5, r.y, r.z + Math.cos(r.a) * .5, 2); }
       if (G.peds.some(p => p.role === 'cop' && !p.dead && !(p.stun > 0) && Math.hypot(p.x - r.x, p.z - r.z) < 2.3)) { if ((r.cop += dt) > 3) { this.drop(r); toast('Полиция сняла дрель', 'hot'); continue; } } else r.cop = 0;
       if (r.t >= r.T) { this.drop(r); snd.tone(300, .4, .3, 'square', 90); toast(r.o.kind === 'safe' ? 'Сейф вскрыт' : 'Дверь поддалась', 'good'); r.fn(); } }
   },

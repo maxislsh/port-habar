@@ -43,7 +43,7 @@ const SAVE = {
   slots() { return [1, 2, 3].map(i => store.get('slot' + i, null)); },
   menu(back) {
     const w = this.why(), L = this.slots(); UI.menu('Сохранения', w && G.on ? w + '.' : 'Игра сохраняется сама каждые 15 секунд и когда закрываешь страницу. Ячейки нужны, чтобы вернуться назад.', [...(G.on ? [['Сохранить сейчас', TOUCH ? '' : 'То же самое делает клавиша K', () => { this.now(); }, !!w]] : []),
-      ...L.map((s, i) => ['Ячейка ' + (i + 1), s ? this.line(s) : 'Пусто', () => { if (!s) { this.write(i + 1); this.menu(back); } else this.slot(i + 1, s, back); }, !s && !!w]), ['Назад', '', () => back && back()]]);
+      ...L.map((s, i) => ['Ячейка ' + (i + 1), s ? this.line(s) : 'Пусто', () => { if (!s) { this.write(i + 1); this.menu(back); } else this.slot(i + 1, s, back); }, !s && !!w]), ['Перенести на другое устройство', 'С компьютера на телефон или обратно', () => MOVEIT.menu(back)], ['Назад', '', () => back && back()]]);
   },
   slot(i, s, back) {
     const w = this.why(); UI.menu('Ячейка ' + i, this.line(s), [['Загрузить', G.on ? 'Игра продолжится с этого места. Текущее место сотрётся' : '', () => this.load(s)], ...(G.on ? [['Записать сюда текущую игру', w || 'Старая запись пропадёт', () => { this.write(i); this.menu(back); }, !!w]] : []), ['Назад', '', () => this.menu(back)]]);
