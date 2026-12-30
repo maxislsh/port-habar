@@ -31,15 +31,17 @@ const PACE = {
     const r = Math.min(.25, (t - last) / 1000 || .016), d = Math.min(.05, r), H = this.H; this.raw = r; H.push(d); if (H.length > 12) H.shift(); if (r > .2) { H.length = 0; H.push(this.s || .016); this.debt = 0; return this.s || .016; }
     const m = [...H].sort((a, b) => a - b)[H.length >> 1]; let s = 0, n = 0; for (const q of H) if (q < m * 2.3) { s += q; n++; } s /= n; this.debt = clamp(this.debt + d - s, -.06, .06); const q = clamp(this.debt * .1, -s * .12, s * .12); this.debt -= q; return this.s = s + q;
   },
+  // приехал в другое место: старые замеры не годятся, первые секунды подстраиваемся быстрее
+  moved() { this.L.length = 0; this.u = null; this.w = 0; this.fresh = G.time + 8; },
   tick(t) {
-    if (!G.on || G.menu || G.map || G.time < 1.5 || this.raw > .35) { this.L.length = 0; return; } this.L.push(this.raw); if (this.L.length < (this.raw > .04 ? 20 : 60) || t < this.w) { if (this.L.length > 90) this.L.shift(); return; } const m = [...this.L].sort((a, b) => a - b), q = m[m.length >> 1], hi = m[Math.floor(m.length * .85)]; this.L.length = 0; const goal = this.lock ? .037 : TOUCH ? .0195 : .024, vs = m[m.length * .1 | 0]; if (q < goal && hi < (TOUCH || this.lock ? goal * 1.5 : Math.max(.0195, vs * 1.45))) return; this.w = t + 2500; const fx = LENS.lv && OPT.fx === undefined;
+    if (!G.on || G.menu || G.map || G.time < 1.5 || this.raw > .35) { this.L.length = 0; return; } this.L.push(this.raw); if (this.L.length < (this.raw > .04 || this.fresh > G.time ? 20 : 60) || t < this.w) { if (this.L.length > 90) this.L.shift(); return; } const m = [...this.L].sort((a, b) => a - b), q = m[m.length >> 1], hi = m[Math.floor(m.length * .85)]; this.L.length = 0; const goal = this.lock ? .037 : TOUCH ? .0195 : .024, vs = m[m.length * .1 | 0]; if (q < goal && hi < (TOUCH || this.lock ? goal * 1.5 : Math.max(.0195, vs * 1.45))) return; this.w = t + 2500; const fx = LENS.lv && OPT.fx === undefined;
     if (!TOUCH) { this.desk(t, q, goal, fx); return; }
     if (!this.lock && TOUCH && OPT.fps === undefined && (RATIO <= this.base * .72 || OPT.rs)) { this.l30 = 1; if (!OPT.rs) { RATIO = this.base * .87; size(); } } else if (!OPT.rs && RATIO > this.base * (fx ? .68 : .46)) { RATIO *= .87; size(); } else if (fx) { LENS.cap--; this.w = t + 5000; } else return; this.save();
   },
   // кадр то успевает, то опаздывает: для глаза это тоже рывки, поэтому на компьютере порог считается от самого частого кадра
   // компьютер: сначала лёгкие тени и сглаживание, потом чёткость; если шаг не ускорил кадр, он отменяется
   desk(t, q, goal, fx) {
-    const u = this.u; this.u = null; this.w = t + 900; if (u && q > u.q * .94) { RATIO = u.r; this.cpu = 1; size(); this.save(); return; }
+    const u = this.u; this.u = null; this.w = t + (this.fresh > G.time ? 350 : 900); if (u && q > u.q * .94) { RATIO = u.r; this.cpu = 1; size(); this.save(); return; }
     if (!this.weak) this.ease(); else if (fx && LENS.lv > 1) LENS.cap = 1; else if (!OPT.rs && !this.cpu && RATIO > this.base * .61) { this.u = { q, r: RATIO }; RATIO = Math.max(this.base * .6, RATIO * clamp(Math.sqrt(goal / q) * 1.08, .76, .92)); size(); }
     else if (OPT.fps === undefined && !this.lock) this.l30 = 1; else if (fx && q > .055 && LENS.lv && !this.cpu) LENS.cap = 0; else { this.w = t + 6000; return; } this.save();
   },
