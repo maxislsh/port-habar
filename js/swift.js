@@ -19,7 +19,7 @@ const SWIFT = {
 const PACE = {
   L: [], l30: 0, base: 1, w: 0, weak: 0,
   // встроенная видеокарта или стабильно медленные кадры: мягче сглаживание, тени легче
-  ease() { if (this.weak) return; this.weak = 1; const s = sun.shadow; if (s.mapSize.x > 1536) { s.mapSize.setScalar(1536); if (s.map) { s.map.dispose(); s.map = null; } } LENS.free(); renderer.shadowMap.needsUpdate = true; },
+  ease() { if (this.weak) return; this.weak = 1; const s = sun.shadow; if (!TOUCH && s.mapSize.x > 1152) { s.mapSize.setScalar(1152); if (s.map) { s.map.dispose(); s.map = null; } } LENS.free(); renderer.shadowMap.needsUpdate = true; },
   slowGpu() { try { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); return /Intel.*(HD|UHD|Iris|Graphics)|Vega \d+ Graphics|Radeon\(TM\) (Vega.*)?Graphics|Radeon Graphics|Microsoft Basic/i.test(n) && !/Arc.*[AB]\d{3}/i.test(n); } catch (e) { return false; } },
   get lock() { return OPT.fps === 30 || OPT.fps === undefined && this.l30 === 1; },
   init() { this.base = RATIO; const p = store.get('pace'); if (p && !OPT.rs && p.n === 2 && Date.now() - p.t < 6048e5 && p.b === this.base) { RATIO = Math.min(this.base, this.base * p.r); LENS.cap = p.cap; this.l30 = p.l30; if (p.weak) this.ease(); size(); } else if (!TOUCH && this.slowGpu()) { this.ease(); LENS.cap = 1; if (!OPT.rs) { RATIO = this.base * .8; size(); } } },

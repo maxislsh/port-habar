@@ -196,3 +196,5 @@ body.booting #hud,body.booting .t,body.booting #big{opacity:0!important}
 #mapn{position:absolute;right:var(--r,14px);bottom:calc(12px + var(--b));background:var(--gl);color:#fff;min-height:46px;padding:0 18px;font-size:16px;font-weight:700}#mapw{position:absolute;left:50%;bottom:calc(64px + var(--b));transform:translateX(-50%);background:var(--mint);color:#17191b;min-height:48px;padding:0 24px;font:italic 900 18px "Roboto Condensed",sans-serif;text-transform:uppercase}
 #mapn[hidden],#mapw[hidden]{display:none}#markd{white-space:nowrap}
 #ml textarea{grid-column:1/-1;width:100%;box-sizing:border-box;background:rgba(18,19,21,.7);color:#e6e7e8;border:1px solid #6b7073;border-radius:2px;padding:10px;font:16px/1.35 monospace;resize:vertical;word-break:break-all;user-select:text;-webkit-user-select:text;touch-action:auto}#bCloud{display:block;margin:4px 0 6px;color:var(--mint);text-align:left}
+
+#cross.head.hit::after{background:linear-gradient(45deg,transparent 46%,#ffcf3a 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,#ffcf3a 46% 54%,transparent 54%);inset:-12px}#wa.low{color:var(--hot)}
