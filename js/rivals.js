@@ -61,7 +61,7 @@ const RIV = {
     const d = dist2(p, player); p.tg_.visible = !p.dead && !p.inCar && d < 24; const r = this.rel(p.nick); p.tg_.material.color.set(p.bad || p.hunt || r <= -2 ? 0xff6f9f : r >= 2 ? 0x7df0c0 : 0xffffff);
   },
   tick(dt) {
-    if (HX.acts.length > 60 || (this.gc = (this.gc || 5) - dt) < 0) { this.gc = 5; HX.acts = HX.acts.filter(a => !a.bot || !a.bot.gone && !a.bot.dead); }
+    if (HX.acts.length > 60 || (this.gc = (this.gc || 5) - dt) < 0) { this.gc = 5; for (const c of G.cars) if (c.bot && c.park && !c.ai && c !== player.car && (c.bot.gone || c.bot.dead)) { c.park = 0; c.bot = null; } HX.acts = HX.acts.filter(a => !a.bot || !a.bot.gone && !a.bot.dead); }
     for (const c of G.cars.slice()) if (c.ai === 'bot') this.car(c, dt); for (const p of G.peds) if (p.nick && (p.role === 'bot' || p.role === 'pal')) this.tag(p);
     if (G.role === 'cop' || !S.esc) return; if ((this.chT -= dt) < 0) { this.chT = rnd(28, 65); const n = pick(BOTN); feed(n + ':', pick(LINES.chat[STY[n]])); }
     if (player.z < -285) return; for (const h of this.hunt.slice()) if ((h.t -= dt) < 0) { if (this.alive().length > 2) { h.t = 20; continue; } if (this.spawn({ n: h.n, hunt: 1 })) { this.hunt.splice(this.hunt.indexOf(h), 1); big(h.n + ' ищет тебя', 'Старые счёты. Отбейся, откупись или уезжай'); snd.tone(200, .5, .2, 'sawtooth', 120); } else h.t = 6; }
@@ -71,7 +71,10 @@ const RIV = {
 };
 /* ---------- поведение ---------- */
 { const b0 = AI.bot; AI.bot = (p, dt) => {
-  if (!p.pl || G.role === 'cop') return b0(p, dt); if (p.inCar) return; p.mode = null; const d = dist2(p, player), r = RIV.rel(p.nick), can = !player.dead && !player.busted && G.role !== 'cop', see = can && d < 34 && los(p, player), rich = G.pocket + bagVal(G.bag);
+  if (p.pl && p.inCar) return; if (!p.pl) return b0(p, dt);
+  // смена полицейского: соперник становится обычным грабителем, ему нужны место и дорога отхода
+  if (G.role === 'cop') { if (!p.ct_) { p.ct_ = 1; p.v = p.v || RIV.goal(1) || W.venues[0]; if (!p.exit) { const n = NET.near(p.x, p.z), e = NET.n[NET.n[n].e[0]]; p.exit = [e.x, e.z]; } p.phase = p.job === 'go' && p.v ? 0 : 2; p.c = p.c && p.c.fx !== undefined ? p.c : null; p.dem = 0; p.hunt = 0; p.bad = 0; p.path = null; p.val = Math.max(1500, RIV.worth(p)); } return b0(p, dt); }
+  if (p.ct_) { p.ct_ = 0; p.job = 'leave'; p.path = null; p.hands = 0; } p.mode = null; const d = dist2(p, player), r = RIV.rel(p.nick), can = !player.dead && !player.busted && G.role !== 'cop', see = can && d < 34 && los(p, player), rich = G.pocket + bagVal(G.bag);
   if (p.hp < 45 && !p.gaveUp && p.hitBy === player && d < 14 && !p.hunt && p.brv < .6) { p.gaveUp = 1; p.hands = 12; p.bad = 0; p.dem = 0; p.aim = 0; say(p, pick(LINES.pity)); }
   if (p.hands > 0) { p.mode = 'hands'; p.aim = 0; p.move(dt, 0, 0, 0); p.look2(player, dt); if ((p.hands -= dt) <= 0) { p.hands = 0; p.job = 'leave'; p.path = null; } return; }
   // под прицелом вплотную может сдаться

@@ -1,5 +1,5 @@
 'use strict';
-/* Порт-Хабар: участки, сосуды с добычей и 28 заведений. План улиц и островов в town.js */
+/* Порт-Хабар: участки, сосуды с добычей и 31 заведение. План улиц и островов в town.js */
 const RM = seeded(2024), rm = (a, b) => a + RM() * (b - a), rp = a => a[RM() * a.length | 0];
 
 /* ---------- участок: местные координаты u вдоль фасада, v вглубь ---------- */
@@ -174,11 +174,25 @@ for (const [u, v] of [[-9, 4], [0, 4], [9, 4], [-9, 13], [6, 13], [-10, 20], [-9
     s.sol(-6.4, 6.7, 0, 3.4, .55, 1); s.geo(sofaGeo(3.4, ['#7d8f86', '#d9cdb8', '#8a4f3f'][i]), -6.4, 6.8, 0, null, 0); s.both(-6.4, 4.4, 0, 1.6, .42, .8, '#5b3f2a', 'wood', 2); s.rug(-6.4, 4.4, 5, 5, ['#8f3044', '#2f5f73', '#8a4a2c'][i]); s.loot('pic', -9.8, 5, -a90, { tier: 3, look: i }); s.loot('stat', -9, 1.4, 0, { tier: 3 }); s.loot('drawer', 7, 8.2, 0, { tier: 2 }); s.loot('case', 8.6, 3.4, a90, { tier: 3 }); s.loot('safe', -9.2, 15.8, 0, { tier: 3 }); s.loot('drawer', -5, 16, 0, { tier: 3 }); s.loot('locker', -9.6, 11.6, -a90, { tier: 2 }); s.bed(8, 13.4, 2.2, 3, 0, ['#3f5a50', '#2f6f8f', '#a8604a'][i]); s.loot('safe', 3, 16.2, 0, { tier: 3 }); s.loot('pic', 9.8, 11, a90, { tier: 3, look: i + 2 }); s.npc(i ? 'guard' : 'civ', 5, 12, 1, { patrol: 1 }); if (i) s.npc('guard', 0, -5, 0);
     for (const [u, v] of [[-5, 4], [5.5, 4], [-4, 13], [6, 13]]) s.lamp(u, v, 3.8, '#ffe2b8', .8, .8); s.cam(-1.6, -.2, .5, 3.2); s.cam(-9.6, 9.4, Math.PI + .6, 3.2); s.fuse(10.24, 4, a90); garden(s);
   }
+  // отель и два коттеджа на холмах. Стоят последними, чтобы случайные мелочи остальных домов не сдвинулись
+  shopRoom('hot3', 'Отель «Сезоны»', 'hotel', { up: 5, um: 'f0', tier: 2, rk: 1, md: 2, sg: ['#1f6f5c', '#ffe9b0'], sn: 'Сезоны', out: ['#cfd8c8', 'wall'] });
+  cottage('vil4', 'Коттедж «Ива»', 15, 14, '#cfae86', 0); cottage('vil5', 'Коттедж «Кедр»', 19, 16, '#9fb7a6', 1);
   { // портовый склад
     s = venue('dock', 'Лаборатория № 9', 3, 30, 26); shell(s, { H: 6, out: ['#7d9aa0', 'corr', 3], inn: '#9aa6a4', fl: '#8f8c84', fm: 'road', fr: [{ a: 0, w: 5, t: 'gap', y1: 4.2 }, { a: 10, w: 1.8, t: 'door', lock: 1, c: LOCKB }], bk: [{ a: -11, w: 1.8, t: 'door', lock: 1, c: LOCKB }], sd: [[], [{ a: 13, w: 4, t: 'gap', y1: 4.2 }]] }); s.sign('ЛАБОРАТОРИЯ', 0, 5, 8, '#e9c23a', '#1c2a2c');
     for (const [u, v] of [[-10, 8], [-6.4, 8], [-10, 13], [6, 20], [10, 20]]) { s.both(u, v, 0, 2.4, 2.4, 4.4, rp(['#b5402e', '#2f6f7f', '#d99a2e', '#4f7f5a']), 'corr', 1.6); } s.both(-10, 8, 2.4, 2.4, 2.4, 4.4, '#2f6f7f', 'corr', 1.6); for (const [u, v, X] of [[-2, 21, 0], [0, 21, 0], [2, 21, 'x'], [-12, 22, 'x'], [12, 9, 0], [12, 11, 0]]) s.loot('crate', u, v, 0, { tier: X ? 4 : 3, look: X || '' }); s.both(11, 4, 0, 4, 2.6, .15, '#b9c0bd'); s.loot('safe', 13, 2.2, a90, { tier: 2 }); s.loot('drawer', 10, 2, Math.PI, { tier: 2 }); s.npc('guard', 2, 12, 0, { patrol: 1 }); s.npc('guard', -3, 4, 0, { patrol: 1 });
     for (const [u, v] of [[-7, 5], [5, 5], [-7, 18], [5, 14]]) s.lamp(u, v, 6, '#ffe9c0', 1.6, .6); s.cam(-4, .6, Math.PI, 4.6); s.cam(14.4, 25.4, -.7, 4.6); s.fuse(-15.24, 20, -a90);
   }
+}
+function cottage(id, name, w, d, c, e) { // e: богатый, два этажа и охрана. В скромном дальняя комната на ключе
+  const a = w / 2, m = d * .54, q = Math.PI / 2, W_ = INW('#ece4d4'), s = venue(id, name, e ? 3 : 2, w, d), T = e ? 3 : 2, k = a * .52;
+  shell(s, { H: 3.6, out: [c, 'wall'], inn: '#ece4d4', fl: '#a87f58', fm: 'wood', up: e, um: 'f0', uc: c, fr: [{ a: -k, w: 3.2, t: 'win', y0: .6 }, { a: 0, w: 1.7, t: 'door', lock: 1, tier: 1 + e, c: e ? '#7a3f2a' : '#3f5f6f' }, { a: k, w: 3.2, t: 'win', y0: .6 }], bk: [{ a: -k, w: 2.6, t: 'win', y0: 2.2 }, { a: k + .6, w: 1.7, t: 'door', lock: 1, tier: 1, c: LOCKB }] });
+  s.wall('u', m, -a, a, 3.6, W_, INW('#c6d0c4'), [{ a: -k, w: 1.7, t: 'door', lock: 1, tier: 2, rk: e ? 0 : 1, c: '#7a2f1c' }, { a: k, w: 1.8, t: 'gap' }], .2); s.wall('v', 0, m, d, 3.6, INW('#c6d0c4'), INW('#d8c6b2'), [], .2);
+  s.geo(sofaGeo(3, e ? '#6f8f7a' : '#b5764a'), -k, 2.9, 0, null, Math.PI); s.sol(-k, 2.9, 0, 3, .5, 1); s.both(-k, 4.7, 0, 1.4, .42, .8, '#5b3f2a', 'wood', 2); s.rug(-k, 4.2, 4.4, 3.6, e ? '#2f5f73' : '#8a4a2c'); s.loot('pic', -a + .2, 4, -q, { tier: T, look: e }); s.loot('shelf', 1.6, m - .5, 0, { look: 'home' });
+  s.both(a - .6, 3.2, 0, .8, .95, 3.4, '#e9e2d2', 'wood', 2); s.box(a - .6, 3.2, .95, .86, .05, 3.5, '#2b3032'); s.loot('drawer', a - 1.1, 6, q, { tier: T });
+  s.loot('safe', -a + .8, d - .8, 0, { tier: T, ks: e ? 0 : 1 }); s.loot('drawer', -a + 2.7, d - .7, 0, { tier: T }); s.loot('shelf', -1.5, d - .5, 0, { look: 'home' }); s.bed(a - 1.4, m + 2.2, 1.9, 2.3, -q, e ? '#3f5a50' : '#8f5a4a'); s.loot('locker', 1.2, d - .55, 0, { tier: 2 });
+  if (e) { s.loot('case', -2.4, m + 1.9, 0, { tier: 3 }); s.loot('stat', a - 1, 1, 0, { tier: 3 }); s.loot('safe', 2.9, d - .8, 0, { tier: 3 }); s.npc('guard', 2, 5, 1, { patrol: 1 }); s.npc('guard', 3, -4, 0); } else s.npc('civ', k, m + 1.2, 1);
+  for (const [u, v] of [[-k, m / 2], [k, m / 2], [-k, (m + d) / 2], [k, (m + d) / 2]]) s.lamp(u, v, 3.6, '#ffe2b8', .8, .8); s.cam(-1.3, -.2, .5, 3); if (e) s.cam(-a + .4, m + .4, Math.PI + .6, 3); s.fuse(a + .24, 5, q);
+  s.box(0, -3.4, -.05, 2, .075, 6.4, '#c9bfa8', 'walk', 2); for (const [u, v] of [[-a - 2, -2.4], [a + 2.4, -3], [-a - 2.4, d]]) tree('tree', ...s.p(u, v));
 }
 function garden({ cx: x, cz: z, rot: r }) {
   for (const [a, b, w, d] of [[-22.5, 0, .3, 45], [22.5, 0, .3, 45], [0, -22.5, 45, .3], [0, 22.5, 45, .3]]) { const gate = [[0, 1], [1, 0], [0, -1], [-1, 0]][r], g = Math.sign(a) === gate[0] && a !== 0 && gate[0] || Math.sign(b) === gate[1] && b !== 0 && gate[1]; for (const s of g ? [-1, 1] : [0]) { const W_ = w > d, l = g ? 19 : 45, off = s * 13; box(x + a + (W_ ? off : 0), CURB, z + b + (W_ ? 0 : off), W_ ? l : .9, 1.7, W_ ? .9 : l, '#3f6b38', 'lawn', 2); solid(x + a + (W_ ? off : 0), CURB, z + b + (W_ ? 0 : off), W_ ? l : .9, 1.7, W_ ? .9 : l); } }

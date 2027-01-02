@@ -5,7 +5,7 @@ const RANKS = [['Бродяга', 0], ['Налётчик', 60000], ['Автор�
 const tool = (k, n = 1) => { S.tools[k] = (S.tools[k] || 0) + n; };
 
 /* ---------- ключи: у каждой комнаты и сейфа свой ---------- */
-const KEYP = { conv3: 2100, conv4: 2100, apt: 2570, phar2: 2570, gas: 2400, gas2: 2400, tool1: 3150, tool2: 3150, gun: 4100, gun2: 4100, hot2: 3600, club: 5820, vil1: 5200, vil3: 4320, hot: 4800, pol: 5400, mus: 5620 }, KEYC = ['vil3', 'hot', 'pol', 'mus']; // цены скупщика; на складе отеля, в участке, хранилище галереи и подвале виллы замок с ключ-картой
+const KEYP = { conv3: 2100, conv4: 2100, apt: 2570, phar2: 2570, gas: 2400, gas2: 2400, tool1: 3150, tool2: 3150, gun: 4100, gun2: 4100, hot2: 3600, hot3: 3600, vil4: 4320, club: 5820, vil1: 5200, vil3: 4320, hot: 4800, pol: 5400, mus: 5620 }, KEYC = ['vil3', 'hot', 'pol', 'mus']; // цены скупщика; на складе отеля, в участке, хранилище галереи и подвале виллы замок с ключ-картой
 const keyName = k => (k[0] === 's' ? 'Ключ от сейфа: ' : KEYC.includes(k.slice(2)) ? 'Ключ-карта: ' : 'Ключ от комнаты: ') + (V_(k.slice(2))?.name || '');
 function findKey(v) { const L = []; for (const q of W.venues) { if (q.conts.some(c => c.ks)) L.push('s:' + q.id); if (q.doors.some(d => d.rk)) L.push('r:' + q.id); } const own = v && L.filter(k => k.slice(2) === v.id), fr = l => { const f = l.filter(k => !S.keys[k]); return pick(f.length ? f : l); }, k = own?.length && chance(.35) ? fr(own) : fr(L); S.keys[k] = (S.keys[k] || 0) + 1; toast(keyName(k), 'good'); snd.tone(1500, .1, .1); return k; }
 
@@ -20,9 +20,12 @@ const gadAdd = k => { const g = S.gad[k] = S.gad[k] || { own: 0, p: 0, full: 0 }
 const RIG = {
   L: [], put(k, o, ven, T, fn) {
     act(k === 'drill' ? 5 : 2.5, k === 'drill' ? 'Ставлю дрель' : 'Ставлю мини-дрель', () => {
-      if (!(S.tools[k] > 0) || o.rig) return; S.tools[k]--; const a = Math.atan2(o.x - player.x, o.z - player.z), d = Math.min(.95, dist2(o, player) * .6), x = o.x - Math.sin(a) * d, z = o.z - Math.cos(a) * d, g = new THREE.Group(), s = k === 'drill' ? 1.9 : 1.15; weaponMesh('drill'); const m = new THREE.Mesh(WG.drill, MATS.plain); m.rotation.x = -Math.PI / 2; m.scale.setScalar(s); g.add(m);
-      const y = k === 'drill' ? 1.15 : .75; if (k === 'drill') g.add(new THREE.Mesh(mergeGeo([-.3, .3].flatMap(q => [{ g: bx3(.05, 1.15, .05), c: col('#3a4447'), m: mx(q, -.55, -.1, 0, 0, q * .5) }, { g: bx3(.05, 1.15, .05), c: col('#3a4447'), m: mx(q * .6, -.55, -.35, .35) }])), MATS.plain)); g.position.set(x, player.y + y, z); g.rotation.y = a; scene.add(g); this.L.push(o.rig = { k, o, ven, T: T * (S.perks.safe ? .75 : 1), t: 0, fn, g, x, z, cop: 0, y: player.y + y, a }); player.arm(player.w0 || 'fist'); if (k === 'drill' && ven) raise(ven, 'Дрель слышно на весь квартал', 1); toast(k === 'drill' ? 'Дрель работает. Не подпускай полицию' : 'Мини-дрель работает сама', 'good');
+      if (!(S.tools[k] > 0) || o.rig) return; S.tools[k]--; this.make(k, o, ven, T * (S.perks.safe ? .75 : 1), fn, Math.atan2(o.x - player.x, o.z - player.z), Math.min(.95, dist2(o, player) * .6), player.y); player.arm(player.w0 || 'fist'); if (k === 'drill' && ven) raise(ven, 'Дрель слышно на весь квартал', 1); toast(k === 'drill' ? 'Дрель работает. Не подпускай полицию' : 'Мини-дрель работает сама', 'good');
     }, { item: 'drill' });
+  },
+  make(k, o, ven, T, fn, a, d, y0) {
+      const x = o.x - Math.sin(a) * d, z = o.z - Math.cos(a) * d, g = new THREE.Group(), s = k === 'drill' ? 1.9 : 1.15; weaponMesh('drill'); const m = new THREE.Mesh(WG.drill, MATS.plain); m.rotation.x = -Math.PI / 2; m.scale.setScalar(s); g.add(m);
+      const y = k === 'drill' ? 1.15 : .75; if (k === 'drill') g.add(new THREE.Mesh(mergeGeo([-.3, .3].flatMap(q => [{ g: bx3(.05, 1.15, .05), c: col('#3a4447'), m: mx(q, -.55, -.1, 0, 0, q * .5) }, { g: bx3(.05, 1.15, .05), c: col('#3a4447'), m: mx(q * .6, -.55, -.35, .35) }])), MATS.plain)); g.position.set(x, y0 + y, z); g.rotation.y = a; scene.add(g); this.L.push(o.rig = { k, o, ven, T, t: 0, fn, g, x, z, cop: 0, y: y0 + y, a }); return o.rig;
   },
   drop(r) { scene.remove(r.g); r.o.rig = null; this.L.splice(this.L.indexOf(r), 1); }, clear() { for (const r of this.L.slice()) this.drop(r); },
   near(p) { let b = null, d = 45; for (const r of this.L) { const q = dist2(r, p); if (q < d) { d = q; b = r; } } return b; },
